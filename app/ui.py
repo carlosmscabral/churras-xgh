@@ -1,6 +1,8 @@
-"""ChurrasXGH UI — Tema Brasa & Fogo (Chega de App de Padaria!)."""
-# XGH Axioma #12: segunda a gente refatora esse CSS na brasa
+"""ChurrasXGH UI — Tema Brasa & Fogo + UX Interativo Raiz."""
+from __future__ import annotations
 
+# XGH Axioma #6 (Commit sempre antes de update): PR #1 subiu na main e atropelou o PR #2!
+# Fundimos o Tema Brasa & Fogo com os presets/sliders/medidores na marra porque sexta 17h59 nao espera!
 INDEX_HTML = """<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -21,6 +23,7 @@ INDEX_HTML = """<!DOCTYPE html>
     --flame: #ff8c00;
     --gold: #ffb703;
     --meat: #e63946;
+    --green: #00e676;
     --text-main: #f8f1eb;
     --text-muted: #b8a398;
   }
@@ -39,19 +42,16 @@ INDEX_HTML = """<!DOCTYPE html>
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 28px 16px 48px;
+    padding: 28px 16px 60px;
   }
 
-  .container {
-    width: 100%;
-    max-width: 820px;
-  }
+  .container { width: 100%; max-width: 860px; }
 
-  /* Hero Header */
+  /* Hero Header (Tema Brasa & Fogo) */
   .hero {
     position: relative;
     text-align: center;
-    padding: 36px 24px 28px;
+    padding: 34px 24px 26px;
     border-radius: 20px;
     background: linear-gradient(145deg, rgba(38, 22, 14, 0.95), rgba(18, 11, 8, 0.98));
     border: 1px solid var(--border-ember);
@@ -118,8 +118,8 @@ INDEX_HTML = """<!DOCTYPE html>
   .sub {
     color: var(--text-muted);
     margin: 10px auto 0;
-    max-width: 540px;
-    font-size: 0.96rem;
+    max-width: 560px;
+    font-size: 0.94rem;
     line-height: 1.5;
   }
 
@@ -133,78 +133,61 @@ INDEX_HTML = """<!DOCTYPE html>
     box-shadow: 0 14px 35px rgba(0, 0, 0, 0.45);
   }
 
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .preset-btn {
+    background: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--border-ember);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: transform 0.12s, border-color 0.15s, background 0.15s;
+  }
+  .preset-btn:hover { border-color: var(--flame); transform: translateY(-1px); }
+  .preset-btn.active { background: rgba(255, 85, 0, 0.22); border-color: var(--ember); color: #fff; }
+
   .inputs-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 18px;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 16px;
   }
 
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+  .ctrl-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-ember);
+    border-radius: 14px;
+    padding: 16px;
   }
-
-  label {
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: var(--gold);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+  .ctrl-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .ctrl-title { font-weight: 700; font-size: 0.9rem; color: var(--gold); text-transform: uppercase; letter-spacing: 0.04em; }
+  .ctrl-val { font-family: 'Bebas Neue', system-ui, sans-serif; font-size: 1.9rem; color: var(--text-main); line-height: 1; }
+  .stepper { display: flex; align-items: center; gap: 10px; }
+  .step-btn {
+    width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--border-ember);
+    background: var(--bg-charcoal); color: var(--text-main); font-size: 18px; font-weight: 700; cursor: pointer;
   }
+  .step-btn:hover { border-color: var(--gold); color: var(--gold); }
+  input[type="range"] { flex: 1; accent-color: var(--ember); cursor: pointer; }
+  .field-hint { font-size: 0.78rem; color: var(--text-muted); margin: 8px 0 0; }
 
-  .field-hint {
-    font-size: 0.78rem;
-    color: var(--text-muted);
-    margin-top: -4px;
-  }
-
-  input[type="number"] {
-    width: 100%;
-    padding: 13px 16px;
-    border-radius: 12px;
-    border: 1px solid rgba(255, 140, 0, 0.3);
-    background: var(--bg-charcoal);
-    color: var(--text-main);
-    font-size: 1.15rem;
-    font-weight: 700;
-    outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
-  }
-
-  input[type="number"]:focus {
-    border-color: var(--ember);
-    box-shadow: 0 0 0 3px rgba(255, 85, 0, 0.22);
-  }
-
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
   .btn-brasa {
-    margin-top: 20px;
-    width: 100%;
-    padding: 16px 24px;
-    border: 0;
-    border-radius: 12px;
+    flex: 1; min-width: 220px; padding: 14px 20px; border: 0; border-radius: 12px;
     background: linear-gradient(135deg, var(--meat) 0%, var(--ember) 55%, var(--flame) 100%);
-    color: #fff;
-    font-size: 1.05rem;
-    font-weight: 800;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    cursor: pointer;
-    box-shadow: 0 10px 28px rgba(255, 85, 0, 0.35);
+    color: #fff; font-size: 1rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+    cursor: pointer; box-shadow: 0 10px 28px rgba(255, 85, 0, 0.35);
     transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
   }
-
-  .btn-brasa:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 14px 34px rgba(255, 85, 0, 0.5);
-    filter: brightness(1.06);
+  .btn-brasa:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(255, 85, 0, 0.5); filter: brightness(1.06); }
+  .btn-secondary {
+    padding: 14px 16px; border-radius: 12px; border: 1px solid var(--border-ember);
+    background: var(--bg-card); color: var(--text-main); font-weight: 700; cursor: pointer;
   }
+  .btn-secondary:hover { border-color: var(--gold); color: var(--gold); }
 
-  .btn-brasa:active {
-    transform: translateY(1px);
-  }
-
-  /* Results Grid */
+  /* Results Grid + Meters */
   .results-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
@@ -216,40 +199,18 @@ INDEX_HTML = """<!DOCTYPE html>
     background: var(--bg-card);
     border: 1px solid var(--border-ember);
     border-radius: 14px;
-    padding: 18px 16px;
-    text-align: center;
+    padding: 16px;
     transition: transform 0.2s ease, border-color 0.2s ease;
   }
-
-  .stat-card:hover {
-    transform: translateY(-3px);
-    border-color: var(--flame);
-  }
-
-  .stat-icon {
-    font-size: 1.8rem;
-    margin-bottom: 6px;
-  }
-
-  .stat-value {
-    font-family: 'Bebas Neue', system-ui, sans-serif;
-    font-size: 2.2rem;
-    letter-spacing: 0.03em;
-    color: var(--gold);
-    line-height: 1.1;
-  }
-
-  .stat-label {
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    margin-top: 4px;
-  }
+  .stat-card:hover { transform: translateY(-3px); border-color: var(--flame); }
+  .stat-label { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .stat-value { font-family: 'Bebas Neue', system-ui, sans-serif; font-size: 2.1rem; letter-spacing: 0.03em; color: var(--gold); margin: 4px 0 2px; line-height: 1.1; }
+  .stat-sub { font-size: 0.78rem; color: var(--text-muted); }
+  .meter { height: 7px; background: var(--bg-charcoal); border-radius: 999px; overflow: hidden; margin-top: 10px; }
+  .meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--ember)); transition: width 0.35s ease; }
 
   .axiom-box {
-    margin-top: 16px;
+    margin-top: 18px;
     padding: 14px 18px;
     border-radius: 12px;
     background: rgba(255, 85, 0, 0.09);
@@ -259,35 +220,21 @@ INDEX_HTML = """<!DOCTYPE html>
     line-height: 1.45;
   }
 
-  details {
-    margin-top: 14px;
-    color: var(--text-muted);
-    font-size: 0.82rem;
-  }
-
-  summary {
-    cursor: pointer;
-    font-weight: 600;
-    user-select: none;
-  }
-
+  details { margin-top: 14px; color: var(--text-muted); font-size: 0.82rem; }
+  summary { cursor: pointer; font-weight: 600; user-select: none; }
   pre {
-    margin-top: 8px;
-    background: var(--bg-charcoal);
-    border: 1px solid rgba(255, 140, 0, 0.2);
-    padding: 12px;
-    border-radius: 10px;
-    overflow-x: auto;
-    color: #ffb703;
-    font-size: 0.8rem;
+    margin-top: 8px; background: var(--bg-charcoal); border: 1px solid rgba(255, 140, 0, 0.2);
+    padding: 12px; border-radius: 10px; overflow-x: auto; color: #ffb703; font-size: 0.8rem;
   }
 
-  footer {
-    margin-top: 28px;
-    text-align: center;
-    font-size: 0.8rem;
-    color: var(--text-muted);
+  footer { margin-top: 28px; text-align: center; font-size: 0.8rem; color: var(--text-muted); }
+
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; background: #1b2e22; color: var(--green);
+    border: 1px solid var(--green); padding: 10px 16px; border-radius: 10px;
+    font-weight: 700; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity 0.2s;
   }
+  .toast.show { opacity: 1; }
 </style>
 </head>
 <body>
@@ -297,7 +244,7 @@ INDEX_HTML = """<!DOCTYPE html>
         <span class="pulse-dot"></span>
         Deploy Sexta 17h59 &bull; Modo Brasa Ativo
       </div>
-      <h1>CHURRAS XGH</h1>
+      <h1>CHURRAS XGH 🔥</h1>
       <p class="sub">
         Chega de app de padaria! Calculadora de churrasco raiz forjada nos
         <strong>22 Axiomas do Extreme Go Horse</strong>. Compilou? Acendeu a brasa!
@@ -305,46 +252,76 @@ INDEX_HTML = """<!DOCTYPE html>
     </header>
 
     <section class="panel">
+      <div class="presets">
+        <button class="preset-btn" onclick="applyPreset(6, 1, this)">🥩 Esquenta de Sexta (6+1)</button>
+        <button class="preset-btn active" onclick="applyPreset(12, 3, this)">🔥 Churras da Firma (12+3)</button>
+        <button class="preset-btn" onclick="applyPreset(25, 5, this)">👑 Open Picanha XGH (25+5)</button>
+        <button class="preset-btn" onclick="applyPreset(40, 10, this)">💀 Sexta 17h59: Tudo Liberado (40+10)</button>
+      </div>
+
       <div class="inputs-grid">
-        <div class="field">
-          <label for="adults">🥩 Adultos Confirmados</label>
-          <span class="field-hint">Galera que confirmou no grupo e vai pagar o rateio.</span>
-          <input id="adults" type="number" value="10" min="1"/>
+        <div class="ctrl-card">
+          <div class="ctrl-head">
+            <span class="ctrl-title">🍻 Adultos Pagantes</span>
+            <span class="ctrl-val" id="adultsVal">12</span>
+          </div>
+          <div class="stepper">
+            <button class="step-btn" onclick="stepVal('adults', -1)">−</button>
+            <input id="adults" type="range" min="1" max="80" value="12" oninput="syncAndCalc()"/>
+            <button class="step-btn" onclick="stepVal('adults', 1)">+</button>
+          </div>
+          <p class="field-hint">Quem realmente faz o Pix do rateio.</p>
         </div>
-        <div class="field">
-          <label for="caloteiros">🥷 Caloteiros Estimados</label>
-          <span class="field-hint">Nao pagam, chegam atrasados, mas comem picanha.</span>
-          <input id="caloteiros" type="number" value="2" min="0"/>
+
+        <div class="ctrl-card">
+          <div class="ctrl-head">
+            <span class="ctrl-title">🥷 Caloteiros Estimados</span>
+            <span class="ctrl-val" id="caloteirosVal">3</span>
+          </div>
+          <div class="stepper">
+            <button class="step-btn" onclick="stepVal('caloteiros', -1)">−</button>
+            <input id="caloteiros" type="range" min="0" max="40" value="3" oninput="syncAndCalc()"/>
+            <button class="step-btn" onclick="stepVal('caloteiros', 1)">+</button>
+          </div>
+          <p class="field-hint">Chegam cedo, comem picanha e somem na hora de pagar.</p>
         </div>
       </div>
 
-      <button class="btn-brasa" onclick="calcular()">🔥 Acender a Brasa &amp; Calcular</button>
+      <div class="actions">
+        <button class="btn-brasa" onclick="calcular()">🔥 Acender a Brasa &amp; Calcular</button>
+        <button class="btn-secondary" onclick="copiarLista()">📋 Copiar Lista pro WhatsApp</button>
+        <button class="btn-secondary" onclick="novoAxioma()">🎲 Axioma XGH Aleatório</button>
+      </div>
 
-      <div class="results-grid" id="cards">
+      <div class="results-grid">
         <div class="stat-card">
-          <div class="stat-icon">🥩</div>
-          <div class="stat-value" id="v-meat">--</div>
-          <div class="stat-label">Carne Total</div>
+          <div class="stat-label">🥩 Picanha &amp; Carnes</div>
+          <div class="stat-value" id="mCarne">--</div>
+          <div class="stat-sub" id="mCarneSub">450g por pessoa</div>
+          <div class="meter"><div class="meter-fill" id="barCarne"></div></div>
         </div>
         <div class="stat-card">
-          <div class="stat-icon">🍺</div>
-          <div class="stat-value" id="v-beer">--</div>
-          <div class="stat-label">Breja Gelada</div>
+          <div class="stat-label">🍺 Cerveja Gelada</div>
+          <div class="stat-value" id="mCerveja">--</div>
+          <div class="stat-sub" id="mCervejaSub">-- latas (350ml)</div>
+          <div class="meter"><div class="meter-fill" id="barCerveja"></div></div>
         </div>
         <div class="stat-card">
-          <div class="stat-icon">🔥</div>
-          <div class="stat-value" id="v-charcoal">--</div>
-          <div class="stat-label">Carvao na Brasa</div>
+          <div class="stat-label">🔥 Carvão</div>
+          <div class="stat-value" id="mCarvao">--</div>
+          <div class="stat-sub" id="mCarvaoSub">-- sacos de 5kg</div>
+          <div class="meter"><div class="meter-fill" id="barCarvao"></div></div>
         </div>
         <div class="stat-card">
-          <div class="stat-icon">👥</div>
-          <div class="stat-value" id="v-people">--</div>
-          <div class="stat-label">Bocas na Grelha</div>
+          <div class="stat-label">💸 Rateio / Pagante</div>
+          <div class="stat-value" id="mRateio">--</div>
+          <div class="stat-sub" id="mRateioSub">Inclui imposto do caloteiro</div>
+          <div class="meter"><div class="meter-fill" id="barRateio"></div></div>
         </div>
       </div>
 
-      <div class="axiom-box" id="axiom-box">
-        <strong>Axioma #5:</strong> Compilou? Commitou! Clique no botao acima para calcular o estrago de sexta 17h59.
+      <div class="axiom-box" id="verdictBox">
+        <strong>🔥 Veredito XGH:</strong> <span id="verdictText">Carregando brasa...</span>
       </div>
 
       <details>
@@ -358,25 +335,103 @@ INDEX_HTML = """<!DOCTYPE html>
     </footer>
   </main>
 
+  <div class="toast" id="toast">Copiado! Manda no grupo do churras 🔥</div>
+
   <script>
-    // XGH Axioma #1: pensou, nao e XGH. Fetch direto e render na brasa.
+    // XGH Axioma #22: se der bug nao fui eu, foi o cache do navegador
+    const AXIOMAS = [
+      "Axioma #1: Pensou, nao e XGH. Bota a picanha na grelha e vai!",
+      "Axioma #5: Compilou? Commitou! Subiu na main sexta 17h59!",
+      "Axioma #6: Commit sempre antes de update — senao o merge pega fogo!",
+      "Axioma #8: Se faltar carne, a culpa e do estagiario.",
+      "Axioma #10: So remenda por cima que sexta 18h ninguem ve.",
+      "Axioma #19: Testes sao para os fracos. Testa direto na churrasqueira!"
+    ];
+
+    let lastData = null;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function stepVal(id, delta) {
+      const el = document.getElementById(id);
+      const next = Math.min(Number(el.max), Math.max(Number(el.min), Number(el.value) + delta));
+      el.value = next;
+      syncAndCalc();
+    }
+
+    function applyPreset(a, c, btn) {
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('adults').value = a;
+      document.getElementById('caloteiros').value = c;
+      syncAndCalc();
+      showToast(`Preset aplicado: ${a} pagantes + ${c} caloteiros 🔥`);
+    }
+
+    function syncAndCalc() {
+      document.getElementById('adultsVal').textContent = document.getElementById('adults').value;
+      document.getElementById('caloteirosVal').textContent = document.getElementById('caloteiros').value;
+      calcular();
+    }
+
     async function calcular() {
-      const a = document.getElementById('adults').value || 1;
-      const c = document.getElementById('caloteiros').value || 0;
+      const a = Number(document.getElementById('adults').value);
+      const c = Number(document.getElementById('caloteiros').value);
       const r = await fetch(`/api/calcular?adults=${a}&caloteiros=${c}`);
       const data = await r.json();
+      lastData = data;
 
       document.getElementById('out').textContent = JSON.stringify(data, null, 2);
-      document.getElementById('v-meat').textContent = data.meat_kg !== undefined ? `${data.meat_kg} kg` : '--';
-      document.getElementById('v-beer').textContent = data.beer_liters !== undefined ? `${data.beer_liters} L` : '--';
-      document.getElementById('v-charcoal').textContent = data.charcoal_kg !== undefined ? `${data.charcoal_kg} kg` : '--';
-      document.getElementById('v-people').textContent = data.total_people !== undefined ? data.total_people : (Number(a) + Number(c));
 
-      if (data.axiom || data.xgh_note || data.message) {
-        document.getElementById('axiom-box').innerHTML = `<strong>🔥 Veredito XGH:</strong> ${data.axiom || data.xgh_note || data.message}`;
+      const latas = Math.ceil((data.cerveja_litros * 1000) / 350);
+      const sacos = Math.ceil(data.carvao_kg / 5);
+      const custoTotal = (data.picanha_e_carnes_kg * 68) + (data.cerveja_litros * 9.5) + (sacos * 22);
+      const rateio = Math.round(custoTotal / data.adults);
+
+      document.getElementById('mCarne').textContent = `${data.picanha_e_carnes_kg} kg`;
+      document.getElementById('mCarneSub').textContent = `${data.adults + data.caloteiros} bocas na brasa`;
+      document.getElementById('barCarne').style.width = `${Math.min(100, (data.picanha_e_carnes_kg / 25) * 100)}%`;
+
+      document.getElementById('mCerveja').textContent = `${data.cerveja_litros} L`;
+      document.getElementById('mCervejaSub').textContent = `~${latas} latas de 350ml`;
+      document.getElementById('barCerveja').style.width = `${Math.min(100, (data.cerveja_litros / 90) * 100)}%`;
+
+      document.getElementById('mCarvao').textContent = `${data.carvao_kg} kg`;
+      document.getElementById('mCarvaoSub').textContent = `${sacos} saco(s) de 5kg`;
+      document.getElementById('barCarvao').style.width = `${Math.min(100, (data.carvao_kg / 25) * 100)}%`;
+
+      document.getElementById('mRateio').textContent = `R$ ${rateio}`;
+      document.getElementById('mRateioSub').textContent = data.caloteiros > 0
+        ? `Pagando por ${data.caloteiros} caloteiro(s)`
+        : 'Milagre: zero caloteiros!';
+      document.getElementById('barRateio').style.width = `${Math.min(100, (rateio / 180) * 100)}%`;
+
+      document.getElementById('verdictText').textContent = data.xgh_verdict;
+    }
+
+    function novoAxioma() {
+      const pick = AXIOMAS[Math.floor(Math.random() * AXIOMAS.length)];
+      document.getElementById('verdictText').textContent = pick;
+      showToast('Axioma XGH sorteado!');
+    }
+
+    async function copiarLista() {
+      if (!lastData) await calcular();
+      const txt = `🔥 CHURRAS XGH 🔥\\n👥 ${lastData.adults} pagantes + ${lastData.caloteiros} caloteiros\\n🥩 Carnes: ${lastData.picanha_e_carnes_kg} kg\\n🍺 Cerveja: ${lastData.cerveja_litros} L\\n🔥 Carvao: ${lastData.carvao_kg} kg\\n\\n${lastData.xgh_verdict}`;
+      try {
+        await navigator.clipboard.writeText(txt);
+        showToast('Lista copiada pro WhatsApp! 🔥');
+      } catch {
+        showToast('Copia manual: ' + lastData.picanha_e_carnes_kg + 'kg carne');
       }
     }
-    window.addEventListener('DOMContentLoaded', calcular);
+
+    window.addEventListener('DOMContentLoaded', syncAndCalc);
   </script>
 </body>
 </html>
