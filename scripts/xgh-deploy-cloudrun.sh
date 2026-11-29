@@ -33,7 +33,7 @@ gcloud run deploy churras-xgh \
   --project="${PROJECT_ID}" \
   --region="${REGION}" \
   --image="${AR_IMAGE}" \
-  --allow-unauthenticated \
+  --no-invoker-iam-check \
   --max-instances=1 \
   --min-instances=0 \
   --memory=256Mi \
@@ -42,4 +42,4 @@ gcloud run deploy churras-xgh \
 
 URL="$(gcloud run services describe churras-xgh --project="${PROJECT_ID}" --region="${REGION}" --format='value(status.url)')"
 echo "CHURRAS_XGH_PROD_URL=${URL}"
-curl -fsS "${URL}/healthz" && echo ""
+curl -fsS "${URL}/api/calcular?adults=4&caloteiros=1" && echo ""
