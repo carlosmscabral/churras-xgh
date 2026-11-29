@@ -1,0 +1,155 @@
+schema_version: '2'
+slug: churras-xgh
+pack: generic
+pack_version: 0.6.0
+confirmed_by: carlosmscabral
+existing_hub: true
+mode: sandbox-direct
+deploy_target: cloud-run
+diversity_profile: single-family
+autonomy: standard
+git_support_tier: native_github
+mission: Construir o ChurrasXGH, web app simples de churrasco fabricado sob os 22
+  Axiomas do Extreme Go Horse com deploy direto em Cloud Run descartavel.
+non_goals:
+- Zero integracao real com pagamentos ou dados pessoais (PII)
+- Zero modificacao de recursos ou servicos da fabrica irma de ADK
+- 'Zero testes unitarios burocraticos ou code review formal (Axioma #19)'
+roster:
+  preset: lean
+  enabled_roles:
+  - coordinator
+  - developer
+  - generic-deployer
+  disabled_roles:
+  - role: code-reviewer
+    reason: 'XGH Axioma #19: sem revisao formal, compilou subiu na main.'
+  - role: test-engineer
+    reason: 'XGH Axioma #19: testes sao para os fracos, teste direto em producao.'
+  - role: security-auditor
+    reason: Zoeira controlada em Cloud Run descartavel; guardrails de seguranca ficam
+      no Hub e no skill.
+  - role: eng-manager
+    reason: 'XGH Axioma #21: nao tente gerenciar o XGH, so 1 chefe enchendo o saco.'
+  - role: architect
+    reason: 'XGH Axioma #1: pensou, nao e XGH.'
+  - role: investigator
+    reason: 'XGH Axioma #4: erro so existe quando alguem nota em producao.'
+  - role: kaizen-analyst
+    reason: Fabrica descartavel sem ciclo Kaizen agendado para economizar cota.
+  - role: qa-tester
+    reason: Producao sexta 17h59 e o unico ambiente de QA.
+  - role: researcher
+    reason: 'XGH Axioma #1: sem pesquisa, primeira ideia da cabeca.'
+  - role: doc-writer
+    reason: 'XGH Axioma #9: sem documentacao academica.'
+  - role: release-notes
+    reason: Fabrica descartavel da zoeira sem changelog formal.
+  - role: web-builder
+    reason: Horda de sw-developer cobre HTML/JS direto no FastAPI.
+  max_wip: 5
+  reviewer_replicas: 1
+limits:
+  default_max_duration: 15m
+  default_max_turns: 12
+  default_max_model_calls: 20
+  auto_suspend_idle: true
+git_flow:
+  base_branch: main
+  branch_pattern: xgh/<issue>-<slug>
+  commit_convention: xgh-compilou-subiu
+  ci_platform: none
+  pr_template: null
+  workflows: []
+  has_codeowners: false
+commands:
+  build: docker build -t churras-xgh .
+  lint: ./scripts/xgh-compilou.sh
+  test: ./scripts/xgh-compilou.sh
+  e2e: ''
+detected_binaries:
+- python
+missing_binaries: []
+heavy_test_binaries: []
+ai_files_detected: []
+acknowledged_workspace_hazards: []
+absorbed_conventions:
+- Chefe (sw-coordinator) usa tier large (gemini-4-neon-medium, thinking_level 10)
+  e cobra os devs no cron de 2 min encerrando em 1 turno quando ocioso.
+- "Horda de devs (sw-developer, ate 5 em paralelo) e sw-generic-deployer usam tier\
+  \ small (gemini-4-hydrogen-low, thinking_level 0 \u2014 Axioma #1)."
+- Devs discutem entre si via scion message (teto de 2 mensagens por dev para evitar
+  loop infinito de tokens).
+- Deployer publica exclusivamente no servico Cloud Run descartavel churras-xgh em
+  us-central1 (--max-instances=1 --memory=256Mi --cpu=1 --allow-unauthenticated).
+knowledge_sources:
+- README.md
+invariants:
+- Nunca vazar segredos, tokens ou credenciais no codigo, commits ou Dockerfile.
+- Nunca modificar servicos Cloud Run ou recursos GCP fora do servico descartavel churras-xgh.
+- 'Axioma #5 (Compilou? Commitou!): scripts/xgh-compilou.sh deve sair 0 antes de subir
+  para main.'
+- Devs podem discutir entre si via scion message, com teto estrito de 2 mensagens
+  por dev para evitar loop de tokens.
+not_verifiable_in_sandbox:
+- qualidade-de-codigo-academica
+- satisfacao-do-cliente-sexta-18h
+wave_0: []
+waves: []
+exclude_skills:
+- code-review
+- software-engineering-process
+overlay_skills:
+- dir: skills/xgh-chefe-pressa
+  version: 0.1.0
+- dir: skills/xgh-dev-raiz
+  version: 0.1.0
+- dir: skills/churras-xgh-repo-conventions
+  version: 1.0.5820
+kaizen:
+  enabled: false
+  schedule_cron: 0 0 * * *
+  time_zone: America/Sao_Paulo
+  coordinator_agent: sw-coordinator
+  enable_gcp_obs: false
+intake:
+  enabled: true
+  provider: github
+  max_concurrent_issues: 3
+  scope_label: ''
+  release_label: factory:ready
+  hold_label: factory:hold
+  cadence_cron: '*/2 * * * *'
+  time_zone: America/Sao_Paulo
+  paused: false
+harnesses:
+  default: antigravity-vertex
+  claude_model_garden_enabled: false
+  vertex_gemini_location: global
+  vertex_claude_region: global
+model_routing:
+  default:
+    harness: antigravity-vertex
+    model: extra-large
+    thinking_level: 100
+  doc-writer:
+    harness: antigravity-vertex
+    model: medium
+    thinking_level: 50
+  coordinator:
+    harness: antigravity-vertex
+    model: large
+    thinking_level: 10
+  developer:
+    harness: antigravity-vertex
+    model: small
+    thinking_level: 0
+  generic-deployer:
+    harness: antigravity-vertex
+    model: small
+    thinking_level: 0
+toolchain:
+  dockerfile: null
+  tester_dockerfile: null
+  verify_binaries: []
+  pinned_image: null
