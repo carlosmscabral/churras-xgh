@@ -3,9 +3,10 @@ from __future__ import annotations
 
 import os
 from fastapi import FastAPI
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, Response
 
 from app.calculator import calculate_churrasco
+from app.favicon import FAVICON_ICO, FAVICON_SVG
 from app.ui import INDEX_HTML
 
 app = FastAPI(
@@ -19,6 +20,18 @@ app = FastAPI(
 def index() -> str:
     """Serves the single-page ChurrasXGH web interface."""
     return INDEX_HTML
+
+
+@app.get("/favicon.svg")
+def favicon_svg() -> Response:
+    """Serves the ChurrasXGH SVG favicon (Axioma #1: sem 404 na aba)."""
+    return Response(content=FAVICON_SVG, media_type="image/svg+xml")
+
+
+@app.get("/favicon.ico")
+def favicon_ico() -> Response:
+    """Serves the ChurrasXGH ICO fallback favicon."""
+    return Response(content=FAVICON_ICO, media_type="image/x-icon")
 
 
 @app.get("/healthz")
