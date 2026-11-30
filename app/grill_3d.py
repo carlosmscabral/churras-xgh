@@ -197,14 +197,6 @@ GRILL_3D_SECTION = """
 """
 
 GRILL_3D_SCRIPT = """
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
-      }
-    }
-  </script>
   <script type="module">
     // XGH Axioma #14: Se parece jogo de PS5, ninguem pergunta pelo teste unitario!
     import * as THREE from 'three';
@@ -661,7 +653,7 @@ GRILL_3D_SCRIPT = """
         clearcoatRoughness: 0.28,
       });
 
-      const fatCapMat = new THREE.MeshPhysicalMaterial({
+      const fatCapLegacyMat = new THREE.MeshPhysicalMaterial({
         color: 0xf4d28b,
         roughness: 0.24,
         metalness: 0.04,
@@ -687,7 +679,7 @@ GRILL_3D_SCRIPT = """
       picanhaBody.receiveShadow = true;
 
       const fatCapGeo = new THREE.BoxGeometry(1.46, 0.08, 0.90, 14, 2, 10);
-      const fatCap = new THREE.Mesh(fatCapGeo, fatCapMat);
+      const fatCap = new THREE.Mesh(fatCapGeo, fatCapLegacyMat);
       fatCap.position.y = 0.16;
       fatCap.castShadow = true;
       picanhaGroup.add(picanhaBody, fatCap);
@@ -696,23 +688,23 @@ GRILL_3D_SCRIPT = """
       meatsGroup.add(picanhaGroup);
 
       // 2. Bone-in Costela
-      const costelaGroup = new THREE.Group();
+      const costelaLegacyGroup = new THREE.Group();
       const costelaMeat = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.32, 0.80, 10, 4, 8), meatMat);
       costelaMeat.castShadow = true;
       costelaMeat.receiveShadow = true;
-      costelaGroup.add(costelaMeat);
+      costelaLegacyGroup.add(costelaMeat);
 
-      const boneMat = new THREE.MeshStandardMaterial({ color: 0xeadcc4, roughness: 0.48 });
+      const boneLegacyMat = new THREE.MeshStandardMaterial({ color: 0xeadcc4, roughness: 0.48 });
       for (let b = -0.45; b <= 0.45; b += 0.3) {
-        const bone = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.038, 0.96, 10), boneMat);
+        const bone = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.038, 0.96, 10), boneLegacyMat);
         bone.rotation.x = Math.PI / 2;
         bone.position.set(b, -0.05, 0);
         bone.castShadow = true;
-        costelaGroup.add(bone);
+        costelaLegacyGroup.add(bone);
       }
-      costelaGroup.position.set(1.05, 0.85, 0.32);
-      costelaGroup.rotation.y = -0.14;
-      meatsGroup.add(costelaGroup);
+      costelaLegacyGroup.position.set(1.05, 0.85, 0.32);
+      costelaLegacyGroup.rotation.y = -0.14;
+      meatsGroup.add(costelaLegacyGroup);
 
       // 3. Motorized Rotating Chrome Skewer (Espeto Giratorio de Linguica)
       const skewerGroup = new THREE.Group();
@@ -735,6 +727,7 @@ GRILL_3D_SCRIPT = """
         link.position.x = s;
         link.castShadow = true;
         skewerGroup.add(link);
+      }
       const grateMat = new THREE.MeshStandardMaterial({ color: 0x62626c, roughness: 0.28, metalness: 0.92 });
       for (let z = -1.25; z <= 1.25; z += 0.22) {
         const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 4.9, 10), grateMat);
@@ -765,7 +758,7 @@ GRILL_3D_SCRIPT = """
         sheenColor: new THREE.Color(0xffe099),
       });
 
-      const sausageMat = new THREE.MeshPhysicalMaterial({
+      const sausagePbrMat = new THREE.MeshPhysicalMaterial({
         ...sausageMaps,
         normalScale: new THREE.Vector2(1.8, 1.8),
         clearcoat: 1.0,
@@ -781,8 +774,7 @@ GRILL_3D_SCRIPT = """
         clearcoatRoughness: 0.22,
       });
 
-      const meatsGroup = new THREE.Group();
-      scene.add(meatsGroup);
+      // AAA PBR Meats group already created above
 
       // 1. Picanha Nobre no Espeto em V (ExtrudeGeometry C/D-curved + capa de gordura)
       const picanhaSkewerGroup = new THREE.Group();
@@ -908,7 +900,7 @@ GRILL_3D_SCRIPT = """
         new THREE.Vector3(1.45, 0.74, -0.62),
       ]);
       const sausageGeo = new THREE.TubeGeometry(sausageCurve, 64, 0.115, 24, false);
-      const sausageMesh = new THREE.Mesh(sausageGeo, sausageMat);
+      const sausageMesh = new THREE.Mesh(sausageGeo, sausagePbrMat);
       sausageMesh.castShadow = true;
       meatsGroup.add(sausageMesh);
 
