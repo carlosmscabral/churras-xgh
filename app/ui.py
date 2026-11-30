@@ -8,6 +8,14 @@ from app.grill_3d import GRILL_3D_SCRIPT, GRILL_3D_SECTION, GRILL_3D_STYLE
 INDEX_HTML = """<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+</script>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>ChurrasXGH — Brasa, Fogo &amp; Sexta 17h59</title>
