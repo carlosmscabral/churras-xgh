@@ -118,6 +118,11 @@ GRILL_3D_STYLE = """
     transition: transform 0.12s ease, background 0.15s ease;
   }
   .grill-btn:hover { background: rgba(255, 184, 77, 0.22); transform: translateY(-1px); }
+  .grill-btn.active {
+    border-color: var(--gold);
+    background: rgba(255, 184, 77, 0.28);
+    color: #fff;
+  }
   .grill-btn.fire {
     border-color: rgba(255, 85, 0, 0.5);
     background: rgba(255, 85, 0, 0.2);
@@ -179,6 +184,7 @@ GRILL_3D_SECTION = """
       <div class="grill-controls">
         <button class="grill-btn" onclick="window.grillFlipMeats && window.grillFlipMeats()">🥩 Virar Carnes / Girar Espetos</button>
         <button class="grill-btn fire" onclick="window.grillAticarBrasa && window.grillAticarBrasa()">🧂 Tacar Sal Grosso &amp; Atiçar Brasa</button>
+        <button class="grill-btn" id="btnAutoRotate" onclick="window.grillToggleAutoRotate && window.grillToggleAutoRotate(this)">🎥 Câmera Orbital</button>
         <div class="ponto-group">
           <span class="ponto-label">Ponto:</span>
           <button class="ponto-btn" onclick="window.grillSetPonto && window.grillSetPonto('sangrando', this)">🩸 Mal Passada</button>
@@ -200,276 +206,535 @@ GRILL_3D_SCRIPT = """
     }
   </script>
   <script type="module">
-    // XGH Axioma #18: ta funcionando em PS5 AAA, nao rela a mao!
-    (async function initChurras3D() {
+    // XGH Axioma #14: Se parece jogo de PS5, ninguem pergunta pelo teste unitario!
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+    (function initChurras3D() {
       const container = document.getElementById('grillViewport');
       const hud = document.getElementById('grillHud');
       if (!container) return;
 
-      let THREE, OrbitControls, RoomEnvironment, EffectComposer, RenderPass, UnrealBloomPass;
-      try {
-        THREE = await import('three');
-        ({ OrbitControls } = await import('three/addons/controls/OrbitControls.js'));
-        ({ RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js'));
-        ({ EffectComposer } = await import('three/addons/postprocessing/EffectComposer.js'));
-        ({ RenderPass } = await import('three/addons/postprocessing/RenderPass.js'));
-        ({ UnrealBloomPass } = await import('three/addons/postprocessing/UnrealBloomPass.js'));
-      } catch (err) {
-        container.innerHTML = '<div style="padding:28px;text-align:center;color:#ffb84d;">🔥 WebGL Three.js indisponivel offline, mas a brasa segue acesa!</div>';
-        return;
-      }
+      const width = container.clientWidth || 760;
+      const height = container.clientHeight || 440;
 
-      const width = container.clientWidth || 720;
-      const height = container.clientHeight || 430;
-
-      const scene = new THREE.Scene();
-      scene.fog = new THREE.FogExp2(0x0c0604, 0.042);
-
-      const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 80);
-      camera.position.set(2.5, 2.85, 4.9);
-
-      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+      // Renderer with ACESFilmic + PCFSoftShadowMap 2K
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
       renderer.setSize(width, height);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.22;
+      renderer.toneMappingExposure = 1.15;
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       container.appendChild(renderer.domElement);
 
-      // IBL: PMREMGenerator + RoomEnvironment para reflexos reais na gordura derretida
-      const pmrem = new THREE.PMREMGenerator(renderer);
-      const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-      scene.environment = envTex;
-      scene.environmentIntensity = 0.65;
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x090504);
+      scene.fog = new THREE.FogExp2(0x0c0604, 0.042);
 
-      // Post-processing UnrealBloomPass para brasa incandescente e brilho especular
-      const composer = new EffectComposer(renderer);
-      composer.addPass(new RenderPass(scene, camera));
-      const bloomPass = new UnrealBloomPass(new THREE.Vector2(width, height), 0.36, 0.45, 0.84);
-      composer.addPass(bloomPass);
+      // CRITICAL FOR PS5 REALISM: RoomEnvironment IBL reflections
+      const pmremGenerator = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+
+      const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 80);
+      camera.position.set(2.4, 2.75, 5.1);
 
       const controls = new OrbitControls(camera, renderer.domElement);
+      controls.target.set(0, 0.72, 0);
       controls.enableDamping = true;
       controls.dampingFactor = 0.06;
-      controls.target.set(0, 0.72, 0);
-      controls.minDistance = 1.6;
+      controls.minDistance = 3.2;
       controls.maxDistance = 9.5;
-      controls.maxPolarAngle = Math.PI * 0.48;
+      controls.minPolarAngle = 0.22;
+      controls.maxPolarAngle = 1.32;
+      controls.minAzimuthAngle = -1.35;
+      controls.maxAzimuthAngle = 1.35;
+      controls.autoRotate = false;
+      controls.autoRotateSpeed = 0.85;
+      controls.update();
 
-      // Lighting: warm ambient + key rim + pulsing charcoal firelight
-      scene.add(new THREE.AmbientLight(0x3a1d12, 0.85));
-      const rimLight = new THREE.DirectionalLight(0xffd7b0, 1.8);
-      rimLight.position.set(4.5, 7.5, 4.5);
-      rimLight.castShadow = true;
-      rimLight.shadow.mapSize.set(1024, 1024);
+      // Post-processing: EffectComposer + UnrealBloomPass + OutputPass
+      const composer = new EffectComposer(renderer);
+      composer.addPass(new RenderPass(scene, camera));
+      const bloomPass = new UnrealBloomPass(new THREE.Vector2(width, height), 0.55, 0.45, 0.82);
+      composer.addPass(bloomPass);
+      composer.addPass(new OutputPass());
+
+      // Cinematic Lighting: Warm key spot + cool rim + flickering multi-point ember lights
+      scene.add(new THREE.AmbientLight(0x281610, 0.7));
+
+      const keySpot = new THREE.SpotLight(0xffe0b8, 28, 20, Math.PI / 4, 0.45, 1.4);
+      keySpot.position.set(3.2, 6.2, 3.8);
+      keySpot.castShadow = true;
+      keySpot.shadow.mapSize.set(2048, 2048);
+      keySpot.shadow.bias = -0.0004;
+      keySpot.shadow.normalBias = 0.02;
+      scene.add(keySpot);
+
+      const rimLight = new THREE.DirectionalLight(0x88b4ff, 1.15);
+      rimLight.position.set(-4.5, 4.0, -4.0);
       scene.add(rimLight);
 
-      const fireLight = new THREE.PointLight(0xff5200, 8.5, 14, 1.35);
-      fireLight.position.set(0, 0.42, 0.1);
-      scene.add(fireLight);
+      const fireLight1 = new THREE.PointLight(0xff5500, 10.0, 12, 1.5);
+      fireLight1.position.set(-0.9, 0.42, 0.1);
+      scene.add(fireLight1);
 
-      const emberFill = new THREE.PointLight(0xff2200, 4.2, 10, 1.5);
-      emberFill.position.set(-1.3, 0.35, 0.45);
-      scene.add(emberFill);
+      const fireLight2 = new THREE.PointLight(0xff3300, 9.0, 12, 1.5);
+      fireLight2.position.set(0.95, 0.42, -0.1);
+      scene.add(fireLight2);
 
       // =========================================================================
-      // 1024x1024 Procedural PBR Heightfield -> Albedo + Roughness + Sobel Normal
+      // Procedural 1024x1024 Textures (Refractory Brick, Meat Marbling, Sausage)
       // =========================================================================
-      function hash2(x, y) {
-        const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
-        return s - Math.floor(s);
-      }
-      function noise2(x, y) {
-        const ix = Math.floor(x), iy = Math.floor(y);
-        const fx = x - ix, fy = y - iy;
-        const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
-        const a = hash2(ix, iy), b = hash2(ix + 1, iy);
-        const c = hash2(ix, iy + 1), d = hash2(ix + 1, iy + 1);
-        return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
-      }
-      function fbm2(x, y, oct = 4) {
-        let v = 0, amp = 0.5, freq = 1;
-        for (let i = 0; i < oct; i++) {
-          v += amp * noise2(x * freq, y * freq);
-          freq *= 2.02;
-          amp *= 0.5;
-        }
-        return v;
-      }
+      function makeBrickTextures() {
+        const size = 1024;
+        const cCol = document.createElement('canvas');
+        const cNorm = document.createElement('canvas');
+        const cRough = document.createElement('canvas');
+        cCol.width = cNorm.width = cRough.width = size;
+        cCol.height = cNorm.height = cRough.height = size;
+        const ctxC = cCol.getContext('2d');
+        const ctxN = cNorm.getContext('2d');
+        const ctxR = cRough.getContext('2d');
 
-      function buildPBRMeatMaps(mode) {
-        const S = 1024;
-        const albedoC = document.createElement('canvas');
-        const roughC = document.createElement('canvas');
-        const normalC = document.createElement('canvas');
-        albedoC.width = roughC.width = normalC.width = S;
-        albedoC.height = roughC.height = normalC.height = S;
+        // Mortar base
+        ctxC.fillStyle = '#251c18';
+        ctxC.fillRect(0, 0, size, size);
+        ctxN.fillStyle = 'rgb(128,128,255)';
+        ctxN.fillRect(0, 0, size, size);
+        ctxR.fillStyle = '#e5e5e5';
+        ctxR.fillRect(0, 0, size, size);
 
-        const aCtx = albedoC.getContext('2d');
-        const rCtx = roughC.getContext('2d');
-        const nCtx = normalC.getContext('2d');
+        const rows = 12;
+        const cols = 6;
+        const bh = size / rows;
+        const bw = size / cols;
+        const gap = 8;
 
-        const aImg = aCtx.createImageData(S, S);
-        const rImg = rCtx.createImageData(S, S);
-        const nImg = nCtx.createImageData(S, S);
-        const hField = new Float32Array(S * S);
+        for (let r = 0; r < rows; r++) {
+          const offset = (r % 2) * (bw * 0.5);
+          for (let c = -1; c <= cols; c++) {
+            const x = c * bw + offset + gap * 0.5;
+            const y = r * bh + gap * 0.5;
+            const w = bw - gap;
+            const h = bh - gap;
 
-        // XGH Axioma #10: 1024x1024 em loop direto no client-side, GPU que lute!
-        for (let y = 0; y < S; y++) {
-          for (let x = 0; x < S; x++) {
-            const idx = y * S + x;
-            const u = x / S, v = y / S;
-            let h = 0.5;
-            let r = 130, g = 32, b = 24, rough = 110;
+            const shade = 45 + Math.floor(Math.random() * 42);
+            ctxC.fillStyle = `rgb(${shade + 45}, ${Math.floor(shade * 0.55)}, ${Math.floor(shade * 0.38)})`;
+            ctxC.fillRect(x, y, w, h);
 
-            if (mode === 'fat') {
-              // Capa de gordura quadriculada (diamond-scored golden fat cap)
-              const d1 = Math.abs(((u + v) * 9) % 1 - 0.5);
-              const d2 = Math.abs(((u - v + 4) * 9) % 1 - 0.5);
-              const score = Math.min(d1, d2);
-              const groove = score < 0.075 ? (0.075 - score) / 0.075 : 0;
-              const blister = fbm2(u * 26, v * 26, 3);
-              h = 0.72 - groove * 0.58 + blister * 0.18;
-              const crisp = groove * 0.65 + Math.max(0, blister - 0.55) * 0.7;
-              r = Math.round(246 - crisp * 95);
-              g = Math.round(212 - crisp * 115);
-              b = Math.round(140 - crisp * 95);
-              rough = Math.round(42 + groove * 130 + blister * 35);
-            } else if (mode === 'sausage') {
-              // Linguica toscana: coarse pork + white fat marbling + blistered casing
-              const n = fbm2(u * 18, v * 18, 4);
-              const fatChunk = n > 0.64 ? (n - 0.64) * 2.6 : 0;
-              const char = Math.max(0, fbm2(u * 10 + 3, v * 10 + 7, 3) - 0.58) * 1.9;
-              h = 0.55 + fatChunk * 0.25 - char * 0.2;
-              r = Math.round(168 + fatChunk * 70 - char * 110);
-              g = Math.round(52 + fatChunk * 145 - char * 40);
-              b = Math.round(34 + fatChunk * 140 - char * 25);
-              rough = Math.round(55 + char * 110);
-            } else if (mode === 'bread') {
-              // Pao de alho tostado com manteiga e ervas
-              const crumb = fbm2(u * 22, v * 22, 3);
-              const herb = fbm2(u * 48 + 9, v * 48 + 2, 2) > 0.72 ? 1 : 0;
-              h = 0.5 + crumb * 0.35;
-              r = herb ? 45 : Math.round(230 - crumb * 55);
-              g = herb ? 95 : Math.round(182 - crumb * 60);
-              b = herb ? 38 : Math.round(92 - crumb * 50);
-              rough = herb ? 150 : Math.round(85 + crumb * 90);
-            } else {
-              // Carne bovina marmorizada + marcas de grelha Maillard
-              const grain = fbm2(u * 24, v * 6, 4);
-              const marble = Math.max(0, 1.0 - Math.abs(fbm2(u * 11 + 4, v * 11 + 1, 3) - 0.5) * 9.5);
-              const grillBar = Math.abs(((u * 6 + v * 6) % 1) - 0.5) < 0.08 ? 1 : 0;
-              const blister = fbm2(u * 34, v * 34, 2);
-              h = 0.5 + grain * 0.22 + marble * 0.14 - grillBar * 0.24 + blister * 0.08;
-              r = Math.round((138 + marble * 105 + grain * 22) * (1 - grillBar * 0.68));
-              g = Math.round((28 + marble * 165 + grain * 10) * (1 - grillBar * 0.75));
-              b = Math.round((22 + marble * 155 + grain * 8) * (1 - grillBar * 0.75));
-              rough = Math.round(75 + grillBar * 125 - marble * 25);
-            }
+            // Soot & weathering
+            ctxC.fillStyle = `rgba(10, 6, 4, ${0.18 + Math.random() * 0.35})`;
+            ctxC.fillRect(x, y, w, h);
 
-            hField[idx] = h;
-            const p = idx * 4;
-            aImg.data[p] = Math.max(0, Math.min(255, r));
-            aImg.data[p + 1] = Math.max(0, Math.min(255, g));
-            aImg.data[p + 2] = Math.max(0, Math.min(255, b));
-            aImg.data[p + 3] = 255;
+            // Normal bevel
+            ctxN.fillStyle = 'rgb(138,138,255)';
+            ctxN.fillRect(x + 3, y + 3, w - 6, h - 6);
 
-            const rv = Math.max(18, Math.min(245, rough));
-            rImg.data[p] = rImg.data[p + 1] = rImg.data[p + 2] = rv;
-            rImg.data[p + 3] = 255;
+            // Roughness variation
+            const rv = 175 + Math.floor(Math.random() * 65);
+            ctxR.fillStyle = `rgb(${rv},${rv},${rv})`;
+            ctxR.fillRect(x, y, w, h);
           }
         }
 
-        // Sobel Tangent-Space Normal Map
-        const strength = mode === 'fat' ? 5.2 : 3.8;
-        for (let y = 0; y < S; y++) {
-          const ym = (y - 1 + S) % S, yp = (y + 1) % S;
-          for (let x = 0; x < S; x++) {
-            const xm = (x - 1 + S) % S, xp = (x + 1) % S;
-            const tl = hField[ym * S + xm], t = hField[ym * S + x], tr = hField[ym * S + xp];
-            const l = hField[y * S + xm], r = hField[y * S + xp];
-            const bl = hField[yp * S + xm], b = hField[yp * S + x], br = hField[yp * S + xp];
-            const dx = (tr + 2 * r + br) - (tl + 2 * l + bl);
-            const dy = (bl + 2 * b + br) - (tl + 2 * t + tr);
-            let nx = -dx * strength, ny = -dy * strength, nz = 1.0;
-            const len = Math.hypot(nx, ny, nz) || 1;
-            nx /= len; ny /= len; nz /= len;
-            const p = (y * S + x) * 4;
-            nImg.data[p] = Math.round((nx * 0.5 + 0.5) * 255);
-            nImg.data[p + 1] = Math.round((ny * 0.5 + 0.5) * 255);
-            nImg.data[p + 2] = Math.round((nz * 0.5 + 0.5) * 255);
-            nImg.data[p + 3] = 255;
-          }
-        }
-
-        aCtx.putImageData(aImg, 0, 0);
-        rCtx.putImageData(rImg, 0, 0);
-        nCtx.putImageData(nImg, 0, 0);
-
-        const wrap = (tex, isSRGB) => {
-          tex.wrapS = THREE.RepeatWrapping;
-          tex.wrapT = THREE.RepeatWrapping;
-          if (isSRGB) tex.colorSpace = THREE.SRGBColorSpace;
-          return tex;
-        };
-        return {
-          map: wrap(new THREE.CanvasTexture(albedoC), true),
-          roughnessMap: wrap(new THREE.CanvasTexture(roughC), false),
-          normalMap: wrap(new THREE.CanvasTexture(normalC), false),
-        };
+        const map = new THREE.CanvasTexture(cCol);
+        const normalMap = new THREE.CanvasTexture(cNorm);
+        const roughnessMap = new THREE.CanvasTexture(cRough);
+        [map, normalMap, roughnessMap].forEach((t) => {
+          t.wrapS = THREE.RepeatWrapping;
+          t.wrapT = THREE.RepeatWrapping;
+          t.repeat.set(2, 1);
+        });
+        return { map, normalMap, roughnessMap };
       }
 
-      const beefMaps = buildPBRMeatMaps('beef');
-      const fatMaps = buildPBRMeatMaps('fat');
-      const sausageMaps = buildPBRMeatMaps('sausage');
-      const breadMaps = buildPBRMeatMaps('bread');
+      function makeMeatTextures(baseHex, searHex, fatHex) {
+        const size = 1024;
+        const cCol = document.createElement('canvas');
+        const cRough = document.createElement('canvas');
+        cCol.width = cRough.width = size;
+        cCol.height = cRough.height = size;
+        const ctx = cCol.getContext('2d');
+        const ctxR = cRough.getContext('2d');
 
-      function displaceOrganic(geo, amp = 0.035, freq = 3.2) {
-        const pos = geo.attributes.position;
-        for (let i = 0; i < pos.count; i++) {
-          const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
-          const n = fbm2(x * freq + z * 1.7, y * freq + x * 1.3, 3) - 0.5;
-          pos.setXYZ(i, x + n * amp * 0.6, y + n * amp, z + n * amp * 0.6);
+        ctx.fillStyle = baseHex;
+        ctx.fillRect(0, 0, size, size);
+        ctxR.fillStyle = '#666666';
+        ctxR.fillRect(0, 0, size, size);
+
+        // Rich intramuscular marbling
+        for (let i = 0; i < 420; i++) {
+          ctx.strokeStyle = fatHex;
+          ctx.globalAlpha = 0.14 + Math.random() * 0.24;
+          ctx.lineWidth = 1.5 + Math.random() * 4.5;
+          ctx.beginPath();
+          const x = Math.random() * size;
+          const y = Math.random() * size;
+          ctx.moveTo(x, y);
+          ctx.bezierCurveTo(x + 60, y - 30, x + 130, y + 40, x + 210, y + (Math.random() - 0.5) * 40);
+          ctx.stroke();
         }
-        geo.computeVertexNormals();
-        return geo;
+
+        // Deep grill sear marks
+        ctx.globalAlpha = 0.55;
+        ctx.strokeStyle = searHex;
+        ctx.lineWidth = 18;
+        for (let i = -size; i < size * 2; i += 88) {
+          ctx.beginPath();
+          ctx.moveTo(i, 0);
+          ctx.lineTo(i + 520, size);
+          ctx.stroke();
+
+          ctxR.strokeStyle = '#d8d8d8';
+          ctxR.lineWidth = 18;
+          ctxR.beginPath();
+          ctxR.moveTo(i, 0);
+          ctxR.lineTo(i + 520, size);
+          ctxR.stroke();
+        }
+
+        const map = new THREE.CanvasTexture(cCol);
+        const roughnessMap = new THREE.CanvasTexture(cRough);
+        [map, roughnessMap].forEach((t) => {
+          t.wrapS = THREE.RepeatWrapping;
+          t.wrapT = THREE.RepeatWrapping;
+        });
+        return { map, roughnessMap };
       }
 
-      // Churrasqueira body (cast-iron pit + incandescent coals + heavy grates)
+      const brickTex = makeBrickTextures();
+      const meatTex = makeMeatTextures('#7e1b13', '#160703', '#f7d6c4');
+
+      // =========================================================================
+      // Brazilian Brick & Cast-Iron Parrilla Churrasqueira
+      // =========================================================================
       const pitGroup = new THREE.Group();
       scene.add(pitGroup);
 
-      const ironMat = new THREE.MeshStandardMaterial({ color: 0x161211, roughness: 0.72, metalness: 0.65 });
-      const pitBase = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.85, 3.1), ironMat);
-      pitBase.position.y = -0.32;
+      const brickMat = new THREE.MeshStandardMaterial({
+        map: brickTex.map,
+        normalMap: brickTex.normalMap,
+        roughnessMap: brickTex.roughnessMap,
+        roughness: 0.88,
+        metalness: 0.05,
+      });
+
+      const castIronMat = new THREE.MeshStandardMaterial({
+        color: 0x1a1716,
+        roughness: 0.62,
+        metalness: 0.75,
+      });
+
+      const chromeMat = new THREE.MeshStandardMaterial({
+        color: 0xd0d4dc,
+        roughness: 0.16,
+        metalness: 0.96,
+      });
+
+      // Refractory pit base + side brick walls + back hood
+      const pitBase = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.7, 3.2), castIronMat);
+      pitBase.position.y = -0.25;
       pitBase.receiveShadow = true;
       pitGroup.add(pitBase);
 
-      const wallGeo = new THREE.BoxGeometry(5.3, 0.5, 0.16);
-      const frontWall = new THREE.Mesh(wallGeo, ironMat);
-      frontWall.position.set(0, 0.34, 1.48);
-      const backWall = new THREE.Mesh(wallGeo, ironMat);
-      backWall.position.set(0, 0.34, -1.48);
-      pitGroup.add(frontWall, backWall);
+      const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.55, 3.2), brickMat);
+      leftWall.position.set(-2.65, 0.65, 0);
+      leftWall.castShadow = true;
+      leftWall.receiveShadow = true;
 
-      const coals = [];
-      const coalGeo = displaceOrganic(new THREE.IcosahedronGeometry(0.19, 1), 0.05, 6.0);
-      for (let i = 0; i < 48; i++) {
-        const mat = new THREE.MeshStandardMaterial({
-          color: 0x1a0603,
-          emissive: 0xff3b00,
-          emissiveIntensity: 0.9 + Math.random() * 1.6,
-          roughness: 0.88,
-        });
-        const coal = new THREE.Mesh(coalGeo, mat);
-        coal.position.set((Math.random() - 0.5) * 4.3, 0.15 + Math.random() * 0.08, (Math.random() - 0.5) * 2.35);
-        coal.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
-        coal.scale.setScalar(0.75 + Math.random() * 0.75);
+      const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.55, 3.2), brickMat);
+      rightWall.position.set(2.65, 0.65, 0);
+      rightWall.castShadow = true;
+      rightWall.receiveShadow = true;
+
+      const backWall = new THREE.Mesh(new THREE.BoxGeometry(5.6, 1.9, 0.34), brickMat);
+      backWall.position.set(0, 0.82, -1.55);
+      backWall.castShadow = true;
+      backWall.receiveShadow = true;
+
+      const frontLip = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.36, 0.18), castIronMat);
+      frontLip.position.set(0, 0.25, 1.52);
+      frontLip.receiveShadow = true;
+
+      pitGroup.add(leftWall, rightWall, backWall, frontLip);
+
+      // Slanted V-Channel Argentine/Brazilian Parrilla Grate
+      for (let x = -2.25; x <= 2.25; x += 0.16) {
+        const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.035, 2.75), chromeMat);
+        vBar.position.set(x, 0.64, 0.02);
+        vBar.rotation.x = 0.04;
+        vBar.rotation.z = Math.PI / 4;
+        vBar.castShadow = true;
+        vBar.receiveShadow = true;
+        pitGroup.add(vBar);
+      }
+      // Front grease collector channel
+      const greaseChannel = new THREE.Mesh(new THREE.BoxGeometry(4.75, 0.06, 0.14), chromeMat);
+      greaseChannel.position.set(0, 0.56, 1.38);
+      pitGroup.add(greaseChannel);
+
+      // =========================================================================
+      // 1200C Incandescent Charcoal Bed (Displaced Icosahedrons + GLSL Shader)
+      // =========================================================================
+      const coalUniforms = {
+        uTime: { value: 0 },
+        uFlare: { value: 0 },
+      };
+
+      const coalShaderMat = new THREE.ShaderMaterial({
+        uniforms: coalUniforms,
+        vertexShader: `
+          varying vec3 vPos;
+          varying vec3 vNormal;
+          void main() {
+            vPos = position;
+            vNormal = normalize(normalMatrix * normal);
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          uniform float uFlare;
+          varying vec3 vPos;
+          varying vec3 vNormal;
+
+          float hash(vec3 p) {
+            p = fract(p * 0.3183099 + 0.1);
+            p *= 17.0;
+            return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+          }
+          float noise(vec3 x) {
+            vec3 i = floor(x);
+            vec3 f = fract(x);
+            f = f * f * (3.0 - 2.0 * f);
+            return mix(
+              mix(mix(hash(i + vec3(0,0,0)), hash(i + vec3(1,0,0)), f.x),
+                  mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+              mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x),
+                  mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y),
+              f.z
+            );
+          }
+
+          void main() {
+            float n = noise(vPos * 8.5 + vec3(0.0, uTime * 0.35, 0.0));
+            float wave = 0.5 + 0.5 * sin(uTime * 2.6 + vPos.x * 3.0 + vPos.z * 2.0);
+            float heat = smoothstep(0.32, 0.85, n + wave * 0.25 + uFlare * 0.45);
+
+            vec3 charDark = vec3(0.04, 0.02, 0.02);
+            vec3 emberRed = vec3(1.1, 0.14, 0.01);
+            vec3 emberOrange = vec3(2.4, 0.65, 0.05);
+            vec3 emberWhite = vec3(3.8, 2.6, 1.2);
+
+            vec3 col = mix(charDark, emberRed, smoothstep(0.0, 0.4, heat));
+            col = mix(col, emberOrange, smoothstep(0.4, 0.78, heat));
+            col = mix(col, emberWhite, smoothstep(0.78, 1.0, heat));
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `,
+      });
+
+      const baseCoalGeo = new THREE.IcosahedronGeometry(0.19, 2);
+      const posAttr = baseCoalGeo.attributes.position;
+      for (let i = 0; i < posAttr.count; i++) {
+        const vx = posAttr.getX(i);
+        const vy = posAttr.getY(i);
+        const vz = posAttr.getZ(i);
+        const disp = 0.78 + 0.38 * Math.sin(vx * 14.0) * Math.cos(vy * 12.0 + vz * 10.0);
+        posAttr.setXYZ(i, vx * disp, vy * disp * 0.72, vz * disp);
+      }
+      baseCoalGeo.computeVertexNormals();
+
+      for (let i = 0; i < 64; i++) {
+        const coal = new THREE.Mesh(baseCoalGeo, coalShaderMat);
+        coal.position.set(
+          (Math.random() - 0.5) * 4.4,
+          0.14 + Math.random() * 0.09,
+          (Math.random() - 0.5) * 2.45
+        );
+        coal.rotation.set(Math.random() * 3.14, Math.random() * 3.14, Math.random() * 3.14);
+        coal.scale.setScalar(0.7 + Math.random() * 0.85);
         pitGroup.add(coal);
-        coals.push({ mesh: coal, phase: Math.random() * Math.PI * 2 });
       }
 
+      // =========================================================================
+      // Custom GLSL Volumetric Licking Flames
+      // =========================================================================
+      const flameUniforms = {
+        uTime: { value: 0 },
+        uFlare: { value: 0 },
+      };
+
+      const flameMat = new THREE.ShaderMaterial({
+        uniforms: flameUniforms,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide,
+        vertexShader: `
+          varying vec2 vUv;
+          uniform float uTime;
+          uniform float uFlare;
+          void main() {
+            vUv = uv;
+            vec3 p = position;
+            float sway = sin(uTime * 5.2 + p.y * 4.0 + p.x * 2.0) * 0.09 * uv.y * (1.0 + uFlare * 0.6);
+            p.x += sway;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          uniform float uFlare;
+          varying vec2 vUv;
+
+          float hash(vec2 p) {
+            return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+          }
+          float noise(vec2 p) {
+            vec2 i = floor(p);
+            vec2 f = fract(p);
+            f = f * f * (3.0 - 2.0 * f);
+            float a = hash(i);
+            float b = hash(i + vec2(1.0, 0.0));
+            float c = hash(i + vec2(0.0, 1.0));
+            float d = hash(i + vec2(1.0, 1.0));
+            return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+          }
+          float fbm(vec2 p) {
+            float v = 0.0;
+            float a = 0.5;
+            for (int i = 0; i < 4; i++) {
+              v += a * noise(p);
+              p *= 2.05;
+              a *= 0.5;
+            }
+            return v;
+          }
+
+          void main() {
+            vec2 uv = vUv;
+            float n = fbm(vec2(uv.x * 4.5, uv.y * 3.2 - uTime * (2.4 + uFlare * 1.4)));
+            float shape = (1.0 - uv.y) * (1.0 - abs(uv.x - 0.5) * 1.9);
+            float alpha = smoothstep(0.22, 0.68, shape + n * 0.48 + uFlare * 0.2);
+            alpha *= smoothstep(0.0, 0.12, uv.y) * (1.0 - smoothstep(0.75, 1.0, uv.y));
+
+            vec3 blueCore = vec3(0.35, 0.65, 2.2);
+            vec3 yellowMid = vec3(2.8, 1.8, 0.25);
+            vec3 orangeTip = vec3(2.2, 0.35, 0.02);
+
+            vec3 col = mix(blueCore, yellowMid, smoothstep(0.05, 0.35, uv.y));
+            col = mix(col, orangeTip, smoothstep(0.35, 0.85, uv.y));
+            gl_FragColor = vec4(col * (1.0 + uFlare * 0.5), alpha * 0.85);
+          }
+        `,
+      });
+
+      const flamePlanes = [];
+      const flameGeo = new THREE.PlaneGeometry(1.15, 0.85, 8, 12);
+      for (let i = 0; i < 8; i++) {
+        const fp = new THREE.Mesh(flameGeo, flameMat);
+        fp.position.set((Math.random() - 0.5) * 3.5, 0.52, (Math.random() - 0.5) * 1.6);
+        fp.rotation.y = (i / 8) * Math.PI;
+        scene.add(fp);
+        flamePlanes.push(fp);
+      }
+
+      // =========================================================================
+      // AAA 3D Meats (Picanha with Clearcoat Fat Cap, Costela, Artisanal Sausages)
+      // =========================================================================
+      const meatsGroup = new THREE.Group();
+      scene.add(meatsGroup);
+
+      const meatMat = new THREE.MeshPhysicalMaterial({
+        map: meatTex.map,
+        roughnessMap: meatTex.roughnessMap,
+        roughness: 0.42,
+        metalness: 0.05,
+        clearcoat: 0.65,
+        clearcoatRoughness: 0.28,
+      });
+
+      const fatCapMat = new THREE.MeshPhysicalMaterial({
+        color: 0xf4d28b,
+        roughness: 0.24,
+        metalness: 0.04,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.14,
+      });
+
+      // 1. Picanha with organic vertex displacement
+      const picanhaGroup = new THREE.Group();
+      const picanhaGeo = new THREE.BoxGeometry(1.48, 0.28, 0.92, 16, 6, 12);
+      const pPos = picanhaGeo.attributes.position;
+      for (let i = 0; i < pPos.count; i++) {
+        const x = pPos.getX(i);
+        const y = pPos.getY(i);
+        const z = pPos.getZ(i);
+        const taper = 1.0 - Math.max(0, x) * 0.22;
+        pPos.setXYZ(i, x, y * taper + Math.sin(x * 4.0 + z * 5.0) * 0.015, z * taper);
+      }
+      picanhaGeo.computeVertexNormals();
+
+      const picanhaBody = new THREE.Mesh(picanhaGeo, meatMat);
+      picanhaBody.castShadow = true;
+      picanhaBody.receiveShadow = true;
+
+      const fatCapGeo = new THREE.BoxGeometry(1.46, 0.08, 0.90, 14, 2, 10);
+      const fatCap = new THREE.Mesh(fatCapGeo, fatCapMat);
+      fatCap.position.y = 0.16;
+      fatCap.castShadow = true;
+      picanhaGroup.add(picanhaBody, fatCap);
+      picanhaGroup.position.set(-1.12, 0.84, 0.22);
+      picanhaGroup.rotation.y = 0.12;
+      meatsGroup.add(picanhaGroup);
+
+      // 2. Bone-in Costela
+      const costelaGroup = new THREE.Group();
+      const costelaMeat = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.32, 0.80, 10, 4, 8), meatMat);
+      costelaMeat.castShadow = true;
+      costelaMeat.receiveShadow = true;
+      costelaGroup.add(costelaMeat);
+
+      const boneMat = new THREE.MeshStandardMaterial({ color: 0xeadcc4, roughness: 0.48 });
+      for (let b = -0.45; b <= 0.45; b += 0.3) {
+        const bone = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.038, 0.96, 10), boneMat);
+        bone.rotation.x = Math.PI / 2;
+        bone.position.set(b, -0.05, 0);
+        bone.castShadow = true;
+        costelaGroup.add(bone);
+      }
+      costelaGroup.position.set(1.05, 0.85, 0.32);
+      costelaGroup.rotation.y = -0.14;
+      meatsGroup.add(costelaGroup);
+
+      // 3. Motorized Rotating Chrome Skewer (Espeto Giratorio de Linguica)
+      const skewerGroup = new THREE.Group();
+      skewerGroup.position.set(0, 1.30, -0.72);
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 5.1, 12), chromeMat);
+      rod.rotation.z = Math.PI / 2;
+      rod.castShadow = true;
+      skewerGroup.add(rod);
+
+      const sausageMat = new THREE.MeshPhysicalMaterial({
+        color: 0x9b361e,
+        roughness: 0.32,
+        metalness: 0.05,
+        clearcoat: 0.85,
+        clearcoatRoughness: 0.2,
+      });
+      for (let s = -1.4; s <= 1.4; s += 0.7) {
+        const link = new THREE.Mesh(new THREE.CapsuleGeometry(0.125, 0.36, 8, 16), sausageMat);
+        link.rotation.z = Math.PI / 2;
+        link.position.x = s;
+        link.castShadow = true;
+        skewerGroup.add(link);
       const grateMat = new THREE.MeshStandardMaterial({ color: 0x62626c, roughness: 0.28, metalness: 0.92 });
       for (let z = -1.25; z <= 1.25; z += 0.22) {
         const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 4.9, 10), grateMat);
@@ -792,6 +1057,11 @@ GRILL_3D_SCRIPT = """
         flareBoost = 2.4;
       };
 
+      window.grillToggleAutoRotate = (btn) => {
+        controls.autoRotate = !controls.autoRotate;
+        if (btn) btn.classList.toggle('active', controls.autoRotate);
+      };
+
       window.grillSetPonto = (ponto, btn) => {
         document.querySelectorAll('.ponto-btn').forEach((b) => b.classList.remove('active'));
         if (btn) btn.classList.add('active');
@@ -814,9 +1084,14 @@ GRILL_3D_SCRIPT = """
         }
       };
 
+      window.updateGrillMeatCount = (kg) => {
+        const scale = Math.max(0.82, Math.min(1.32, 0.85 + (Number(kg) || 5) * 0.035));
+        picanhaGroup.scale.setScalar(scale);
+      };
+
       window.addEventListener('resize', () => {
-        const w = container.clientWidth || 720;
-        const h = container.clientHeight || 430;
+        const w = container.clientWidth || 760;
+        const h = container.clientHeight || 440;
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
         renderer.setSize(w, h);
@@ -827,15 +1102,11 @@ GRILL_3D_SCRIPT = """
       function animate() {
         requestAnimationFrame(animate);
         const t = clock.getElapsedTime();
-        flareBoost = Math.max(0, flareBoost - 0.015);
+        flareBoost = Math.max(0, flareBoost - 0.014);
 
         fireLight.intensity = 7.5 + Math.sin(t * 11) * 1.3 + flareBoost * 5.2;
         emberFill.intensity = 3.6 + Math.cos(t * 8) * 0.8 + flareBoost * 2.8;
 
-        // Animated boiling meat juices / clearcoatRoughness
-        const juiceRough = 0.06 + (Math.sin(t * 6.5) * 0.5 + 0.5) * 0.12;
-        picanhaMat.clearcoatRoughness = juiceRough;
-        fatCapMat.clearcoatRoughness = juiceRough * 0.85;
 
         coals.forEach((c) => {
           c.mesh.material.emissiveIntensity = 0.95 + Math.sin(t * 4.5 + c.phase) * 0.5 + flareBoost * 0.9;
@@ -843,6 +1114,20 @@ GRILL_3D_SCRIPT = """
 
         picanhaSkewerGroup.rotation.x += (flipTarget - picanhaSkewerGroup.rotation.x) * 0.12;
         costelaGroup.rotation.x += (flipTarget - costelaGroup.rotation.x) * 0.12;
+        coalUniforms.uTime.value = t;
+        coalUniforms.uFlare.value = flareBoost;
+        flameUniforms.uTime.value = t;
+        flameUniforms.uFlare.value = flareBoost;
+
+        fireLight1.intensity = 9.5 + Math.sin(t * 11.3) * 2.2 + flareBoost * 6.0;
+        fireLight2.intensity = 8.5 + Math.cos(t * 9.7) * 2.0 + flareBoost * 5.5;
+        bloomPass.strength = 0.52 + flareBoost * 0.25;
+
+        // Animated boiling meat juices / clearcoatRoughness
+        const juiceRough = 0.06 + (Math.sin(t * 6.5) * 0.5 + 0.5) * 0.12;
+        picanhaMat.clearcoatRoughness = juiceRough;
+        fatCapMat.clearcoatRoughness = juiceRough * 0.85;
+
         secondarySkewer.rotation.x = t * (0.95 + flareBoost * 0.8);
 
         sizzleBubbles.forEach((b) => {
@@ -882,10 +1167,12 @@ GRILL_3D_SCRIPT = """
           camera.position.z = Math.sin(t * 0.28) * 3.8;
           camera.position.y = 1.95 + Math.sin(t * 0.45) * 0.25;
         }
+
         controls.update();
         composer.render();
       }
       animate();
+      }
     })();
   </script>
 """
