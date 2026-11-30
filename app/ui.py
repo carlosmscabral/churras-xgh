@@ -1,6 +1,8 @@
 """ChurrasXGH UI — Tema Brasa & Fogo + UX Interativo Raiz."""
 from __future__ import annotations
 
+from app.grill_3d import GRILL_3D_HTML, GRILL_3D_SCRIPT, GRILL_3D_STYLE
+
 # XGH Axioma #6 (Commit sempre antes de update): PR #1 subiu na main e atropelou o PR #2!
 # Fundimos o Tema Brasa & Fogo com os presets/sliders/medidores na marra porque sexta 17h59 nao espera!
 INDEX_HTML = """<!DOCTYPE html>
@@ -438,3 +440,10 @@ INDEX_HTML = """<!DOCTYPE html>
 </body>
 </html>
 """
+
+# XGH Axioma #1: Injeta o Three.js 3D direto no HTML sem reescrever o template inteiro
+INDEX_HTML = (
+    INDEX_HTML.replace("</style>", f"{GRILL_3D_STYLE}\n</style>", 1)
+    .replace("</header>", f"</header>\n{GRILL_3D_HTML}", 1)
+    .replace("</body>", f"{GRILL_3D_SCRIPT}\n</body>", 1)
+)
