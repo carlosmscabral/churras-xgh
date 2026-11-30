@@ -1,4 +1,9 @@
-"""Three.js 3D Churrasqueira & Sizzling Meats — XGH Realism Edition."""
+"""Three.js 3D Churrasqueira & Sizzling Meats — Unified XGH Realism Edition.
+
+XGH Axioma #6 (Commit sempre antes de update): PR #4 subiu na main e atropelou o PR #5!
+Fundimos as texturas procedurais e controle de ponto do PR #4 com a picanha com capa de gordura,
+costela, espeto giratorio de linguica, fumaca e labaredas do PR #5 em um unico canvas WebGL 3D!
+"""
 from __future__ import annotations
 
 # XGH Axioma #12: segunda a gente otimiza os poligonos da picanha
@@ -37,24 +42,26 @@ GRILL_3D_STYLE = """
     height: 380px;
     border-radius: 14px;
     overflow: hidden;
-    background: radial-gradient(circle at 50% 60%, #2a1208 0%, #0a0605 80%);
-    border: 1px solid rgba(255, 140, 0, 0.25);
+    background: radial-gradient(circle at 50% 65%, rgba(255, 85, 0, 0.18), rgba(10, 6, 4, 0.98) 72%);
+    border: 1px solid rgba(255, 94, 0, 0.25);
     cursor: grab;
     touch-action: none;
   }
   .grill-canvas-wrap:active { cursor: grabbing; }
   .grill-hud {
     position: absolute;
-    top: 10px;
+    top: 12px;
     left: 12px;
-    padding: 5px 10px;
-    border-radius: 8px;
-    background: rgba(13, 9, 7, 0.72);
-    border: 1px solid rgba(255, 140, 0, 0.35);
-    font-size: 0.74rem;
+    z-index: 4;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(14, 9, 7, 0.78);
+    border: 1px solid rgba(255, 184, 77, 0.3);
+    font-size: 0.78rem;
     font-weight: 700;
     color: var(--gold);
     pointer-events: none;
+    backdrop-filter: blur(4px);
   }
   .grill-controls {
     display: flex;
@@ -64,60 +71,67 @@ GRILL_3D_STYLE = """
     align-items: center;
   }
   .grill-btn {
-    padding: 10px 14px;
+    padding: 9px 14px;
     border-radius: 10px;
-    border: 1px solid var(--border-ember);
-    background: var(--bg-card);
-    color: var(--text-main);
+    border: 1px solid rgba(255, 184, 77, 0.35);
+    background: rgba(255, 184, 77, 0.12);
+    color: var(--gold);
     font-weight: 700;
-    font-size: 0.85rem;
+    font-size: 0.84rem;
     cursor: pointer;
-    transition: transform 0.12s, border-color 0.15s, background 0.15s;
+    transition: transform 0.12s ease, background 0.15s ease;
   }
-  .grill-btn:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-1px); }
+  .grill-btn:hover { background: rgba(255, 184, 77, 0.22); transform: translateY(-1px); }
   .grill-btn.fire {
-    background: linear-gradient(135deg, #c92a2a, #ff5500);
-    border-color: #ff8c00;
-    color: #fff;
+    border-color: rgba(255, 85, 0, 0.5);
+    background: rgba(255, 85, 0, 0.2);
+    color: #ffd7ba;
   }
+  .grill-btn.fire:hover { background: rgba(255, 85, 0, 0.34); }
   .ponto-group {
     display: flex;
-    align-items: center;
+    flex-wrap: wrap;
     gap: 6px;
     margin-left: auto;
-    flex-wrap: wrap;
+    align-items: center;
   }
   .ponto-label {
     font-size: 0.78rem;
-    font-weight: 700;
     color: var(--text-muted);
+    font-weight: 700;
     text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-right: 4px;
   }
   .ponto-btn {
     padding: 7px 11px;
     border-radius: 8px;
-    border: 1px solid var(--border-ember);
-    background: var(--bg-charcoal);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.04);
     color: var(--text-muted);
     font-size: 0.78rem;
     font-weight: 700;
     cursor: pointer;
   }
   .ponto-btn.active {
-    background: rgba(255, 85, 0, 0.25);
     border-color: var(--ember);
+    background: rgba(255, 85, 0, 0.25);
     color: #fff;
+  }
+  @media (max-width: 640px) {
+    .grill-canvas-wrap { height: 300px; }
+    .ponto-group { margin-left: 0; }
   }
 """
 
 GRILL_3D_SECTION = """
-    <section class="grill-section">
+    <section class="grill-section" aria-label="Churrasqueira 3D Interativa">
       <div class="grill-header">
-        <h2 class="grill-title">🔥 Churrasqueira 3D Interativa (Three.js)</h2>
-        <span class="grill-hint">Arraste para girar a câmera &bull; Scroll para zoom</span>
+        <h2 class="grill-title">🔥 Churrasqueira 3D &amp; Brasa ao Vivo</h2>
+        <span class="grill-hint">Arraste para girar &bull; Scroll para zoom</span>
       </div>
       <div class="grill-canvas-wrap" id="grillViewport">
-        <div class="grill-hud" id="grillHud">🥩 Picanha, Linguiça &amp; Espetos &bull; Ponto: Ao Ponto</div>
+        <div class="grill-hud" id="grillHud">🥩 Picanha, Costela &amp; Espeto &bull; Ponto: Ao Ponto</div>
       </div>
       <div class="grill-controls">
         <button class="grill-btn" onclick="window.grillFlipMeats && window.grillFlipMeats()">🥩 Virar Carnes / Girar Espetos</button>
@@ -133,314 +147,321 @@ GRILL_3D_SECTION = """
 """
 
 GRILL_3D_SCRIPT = """
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script>
-    // XGH Axioma #22: se queimar a picanha 3D a culpa e do dev-1
-    (function initChurras3D() {
+  <script type="module">
+    // XGH Axioma #6: PR #4 e PR #5 fundidos na marra em um unico stage Three.js!
+    (async function initChurras3D() {
       const container = document.getElementById('grillViewport');
+      const hud = document.getElementById('grillHud');
       if (!container) return;
 
-      if (typeof THREE === 'undefined') {
-        container.innerHTML = '<div style="padding:36px;text-align:center;color:#ffb703;">WebGL/Three.js offline — mas a brasa continua acesa no servidor! 🔥</div>';
-        return;
-      }
-
-      let renderer;
+      let THREE;
       try {
-        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-      } catch (e) {
-        container.innerHTML = '<div style="padding:36px;text-align:center;color:#ffb703;">Seu navegador nao suporta WebGL, mas o churrasco ta garantido! 🥩</div>';
+        THREE = await import('https://unpkg.com/three@0.160.0/build/three.module.js');
+      } catch (err) {
+        container.innerHTML = '<div style="padding:28px;text-align:center;color:#ffb84d;">🔥 WebGL Three.js indisponivel offline, mas a brasa segue acesa!</div>';
         return;
       }
-
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setSize(container.clientWidth, container.clientHeight);
-      renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.25;
-      container.appendChild(renderer.domElement);
 
       const scene = new THREE.Scene();
-      scene.fog = new THREE.FogExp2(0x120805, 0.045);
+      scene.fog = new THREE.FogExp2(0x110906, 0.045);
 
-      const camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 100);
-      let camTheta = 0.45, camPhi = 0.72, camRadius = 9.2;
+      const width = container.clientWidth || 720;
+      const height = container.clientHeight || 380;
+      const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 60);
 
-      function updateCamera() {
-        camera.position.x = camRadius * Math.sin(camPhi) * Math.sin(camTheta);
-        camera.position.y = camRadius * Math.cos(camPhi) + 1.0;
-        camera.position.z = camRadius * Math.sin(camPhi) * Math.cos(camTheta);
-        camera.lookAt(0, 0.5, 0);
-      }
-      updateCamera();
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.25;
+      renderer.shadowMap.enabled = true;
+      container.appendChild(renderer.domElement);
 
-      // Drag & zoom controls
-      let isDragging = false, prevX = 0, prevY = 0;
-      container.addEventListener('pointerdown', (e) => {
-        isDragging = true; prevX = e.clientX; prevY = e.clientY;
-      });
-      window.addEventListener('pointerup', () => { isDragging = false; });
-      window.addEventListener('pointermove', (e) => {
-        if (!isDragging) return;
-        const dx = e.clientX - prevX, dy = e.clientY - prevY;
-        prevX = e.clientX; prevY = e.clientY;
-        camTheta -= dx * 0.008;
-        camPhi = Math.max(0.28, Math.min(1.32, camPhi - dy * 0.007));
-        updateCamera();
-      });
-      container.addEventListener('wheel', (e) => {
-        e.preventDefault();
-        camRadius = Math.max(5.2, Math.min(14.5, camRadius + e.deltaY * 0.005));
-        updateCamera();
-      }, { passive: false });
-
-      // Lighting
-      scene.add(new THREE.AmbientLight(0x3a1c12, 0.75));
-      const rimLight = new THREE.DirectionalLight(0xffb703, 0.85);
-      rimLight.position.set(5, 8, -4);
+      // Lighting: warm ambient + rim + pulsing charcoal firelight
+      scene.add(new THREE.AmbientLight(0x3a2016, 1.3));
+      const rimLight = new THREE.DirectionalLight(0xffcfa0, 1.4);
+      rimLight.position.set(4, 7, 5);
       rimLight.castShadow = true;
       scene.add(rimLight);
 
-      const emberLight1 = new THREE.PointLight(0xff4500, 3.4, 12);
-      emberLight1.position.set(-1.4, 0.25, 0.4);
-      scene.add(emberLight1);
+      const fireLight = new THREE.PointLight(0xff5500, 6.5, 14, 1.4);
+      fireLight.position.set(0, 0.45, 0);
+      scene.add(fireLight);
 
-      const emberLight2 = new THREE.PointLight(0xff7b00, 3.0, 12);
-      emberLight2.position.set(1.4, 0.25, -0.4);
-      scene.add(emberLight2);
+      const emberFill = new THREE.PointLight(0xff2200, 3.2, 10, 1.6);
+      emberFill.position.set(-1.1, 0.35, 0.4);
+      scene.add(emberFill);
 
-      // Procedural CanvasTexture for marbled meat + grill sear marks
-      function makeMeatTexture(baseHex, fatHex, searAlpha) {
+      // Procedural Meat Texture (marbling + sear marks)
+      function makeMeatTexture(baseHex, searHex, fatHex) {
         const c = document.createElement('canvas');
-        c.width = 256; c.height = 256;
+        c.width = 256;
+        c.height = 256;
         const ctx = c.getContext('2d');
         ctx.fillStyle = baseHex;
         ctx.fillRect(0, 0, 256, 256);
 
-        // Marbling fibers
-        ctx.strokeStyle = fatHex;
-        ctx.lineWidth = 2;
-        for (let i = 0; i < 48; i++) {
-          ctx.globalAlpha = 0.18 + Math.random() * 0.22;
+        // Marbling / grain
+        for (let i = 0; i < 160; i++) {
+          ctx.strokeStyle = fatHex;
+          ctx.globalAlpha = 0.14 + Math.random() * 0.2;
+          ctx.lineWidth = 1 + Math.random() * 2.5;
           ctx.beginPath();
+          const x = Math.random() * 256;
           const y = Math.random() * 256;
-          ctx.moveTo(0, y);
-          ctx.bezierCurveTo(85, y + (Math.random() - 0.5) * 30, 170, y + (Math.random() - 0.5) * 30, 256, y + (Math.random() - 0.5) * 20);
+          ctx.moveTo(x, y);
+          ctx.bezierCurveTo(x + 25, y - 10, x + 50, y + 12, x + 80, y + (Math.random() - 0.5) * 16);
           ctx.stroke();
         }
         // Grill sear marks
-        ctx.globalAlpha = searAlpha;
-        ctx.strokeStyle = '#160904';
-        ctx.lineWidth = 10;
-        for (let x = -40; x < 300; x += 36) {
+        ctx.globalAlpha = 0.45;
+        ctx.strokeStyle = searHex;
+        ctx.lineWidth = 8;
+        for (let i = -256; i < 512; i += 34) {
           ctx.beginPath();
-          ctx.moveTo(x, 0);
-          ctx.lineTo(x + 60, 256);
+          ctx.moveTo(i, 0);
+          ctx.lineTo(i + 180, 256);
           ctx.stroke();
         }
         const tex = new THREE.CanvasTexture(c);
-        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
         return tex;
       }
 
-      const meatTextures = {
-        sangrando: makeMeatTexture('#9e1b24', '#ffd6d6', 0.28),
-        aoponto: makeMeatTexture('#7a2418', '#f5cba7', 0.55),
-        carvao: makeMeatTexture('#1e120d', '#3b261d', 0.88)
-      };
+      const meatTex = makeMeatTexture('#7a1c14', '#1d0904', '#f7d6c4');
 
-      // Churrasqueira body
-      const grillGroup = new THREE.Group();
-      scene.add(grillGroup);
+      // Churrasqueira body (dark cast-iron / brick pit)
+      const pitGroup = new THREE.Group();
+      scene.add(pitGroup);
 
-      const metalMat = new THREE.MeshStandardMaterial({ color: 0x222020, roughness: 0.55, metalness: 0.75 });
-      const chromeMat = new THREE.MeshStandardMaterial({ color: 0xd9d9d9, roughness: 0.22, metalness: 0.92 });
+      const ironMat = new THREE.MeshStandardMaterial({ color: 0x1b1716, roughness: 0.75, metalness: 0.55 });
+      const pitBase = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.85, 3.0), ironMat);
+      pitBase.position.y = -0.3;
+      pitBase.receiveShadow = true;
+      pitGroup.add(pitBase);
 
-      const tub = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.9, 3.6), metalMat);
-      tub.position.y = -0.25;
-      tub.receiveShadow = true;
-      grillGroup.add(tub);
+      // Side walls
+      const wallGeo = new THREE.BoxGeometry(5.1, 0.48, 0.16);
+      const frontWall = new THREE.Mesh(wallGeo, ironMat);
+      frontWall.position.set(0, 0.32, 1.44);
+      const backWall = new THREE.Mesh(wallGeo, ironMat);
+      backWall.position.set(0, 0.32, -1.44);
+      pitGroup.add(frontWall, backWall);
 
-      // Chrome grate bars
-      for (let z = -1.5; z <= 1.5; z += 0.25) {
-        const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 6.2, 8), chromeMat);
-        bar.rotation.z = Math.PI / 2;
-        bar.position.set(0, 0.42, z);
-        grillGroup.add(bar);
-      }
-
-      // Glowing coals bed
-      const coalsGroup = new THREE.Group();
-      grillGroup.add(coalsGroup);
-      const coalGeo = new THREE.DodecahedronGeometry(0.24, 0);
-      const coalMeshes = [];
-      for (let i = 0; i < 44; i++) {
-        const cMat = new THREE.MeshStandardMaterial({
-          color: 0x1a0b07,
-          emissive: new THREE.Color(i % 2 === 0 ? 0xff3b00 : 0xff7700),
-          emissiveIntensity: 0.7 + Math.random() * 0.9,
-          roughness: 0.85
+      // Incandescent Coals
+      const coals = [];
+      const coalGeo = new THREE.DodecahedronGeometry(0.18, 0);
+      for (let i = 0; i < 42; i++) {
+        const mat = new THREE.MeshStandardMaterial({
+          color: 0x1c0804,
+          emissive: 0xff3b00,
+          emissiveIntensity: 0.8 + Math.random() * 1.4,
+          roughness: 0.9,
         });
-        const coal = new THREE.Mesh(coalGeo, cMat);
-        coal.position.set((Math.random() - 0.5) * 5.6, 0.06 + Math.random() * 0.08, (Math.random() - 0.5) * 2.9);
+        const coal = new THREE.Mesh(coalGeo, mat);
+        coal.position.set((Math.random() - 0.5) * 4.2, 0.16 + Math.random() * 0.08, (Math.random() - 0.5) * 2.3);
         coal.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
-        coal.scale.set(0.8 + Math.random() * 0.7, 0.5 + Math.random() * 0.5, 0.8 + Math.random() * 0.7);
-        coalsGroup.add(coal);
-        coalMeshes.push(coal);
+        coal.scale.setScalar(0.75 + Math.random() * 0.75);
+        pitGroup.add(coal);
+        coals.push({ mesh: coal, phase: Math.random() * Math.PI * 2 });
       }
 
-      // Meats group (scaled dynamically by calculator)
+      // Metallic Grill Grate
+      const grateMat = new THREE.MeshStandardMaterial({ color: 0x5c5c64, roughness: 0.35, metalness: 0.88 });
+      for (let z = -1.25; z <= 1.25; z += 0.22) {
+        const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 4.85, 8), grateMat);
+        bar.rotation.z = Math.PI / 2;
+        bar.position.set(0, 0.62, z);
+        pitGroup.add(bar);
+      }
+
+      // Meats Group
       const meatsGroup = new THREE.Group();
       scene.add(meatsGroup);
-      let currentPonto = 'aoponto';
-      let flipTarget = 0, flipCurrent = 0;
+
+      // 1. Picanha with golden fat cap (capa de gordura)
+      const picanhaGroup = new THREE.Group();
+      const picanhaMat = new THREE.MeshStandardMaterial({
+        map: meatTex,
+        bumpMap: meatTex,
+        bumpScale: 0.03,
+        roughness: 0.58,
+        metalness: 0.08,
+      });
+      const picanhaBody = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.26, 0.88), picanhaMat);
+      picanhaBody.castShadow = true;
+      const fatCapMat = new THREE.MeshStandardMaterial({ color: 0xf4d28b, roughness: 0.35, metalness: 0.05 });
+      const fatCap = new THREE.Mesh(new THREE.BoxGeometry(1.46, 0.08, 0.89), fatCapMat);
+      fatCap.position.y = 0.16;
+      picanhaGroup.add(picanhaBody, fatCap);
+      picanhaGroup.position.set(-1.15, 0.80, 0.25);
+      picanhaGroup.rotation.y = 0.12;
+      meatsGroup.add(picanhaGroup);
+
+      // 2. Costela (ribs)
+      const costelaGroup = new THREE.Group();
+      const costelaMeat = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.30, 0.78), picanhaMat);
+      costelaMeat.castShadow = true;
+      costelaGroup.add(costelaMeat);
+      const boneMat = new THREE.MeshStandardMaterial({ color: 0xe8dcc4, roughness: 0.55 });
+      for (let b = -0.45; b <= 0.45; b += 0.3) {
+        const bone = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.92, 8), boneMat);
+        bone.rotation.x = Math.PI / 2;
+        bone.position.set(b, -0.04, 0);
+        costelaGroup.add(bone);
+      }
+      costelaGroup.position.set(0.95, 0.82, 0.35);
+      costelaGroup.rotation.y = -0.15;
+      meatsGroup.add(costelaGroup);
+
+      // 3. Rotating Sausage Skewer (Espeto Giratorio de Linguica)
+      const skewerGroup = new THREE.Group();
+      skewerGroup.position.set(0, 1.25, -0.68);
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 4.6, 8), grateMat);
+      rod.rotation.z = Math.PI / 2;
+      skewerGroup.add(rod);
+
+      const sausageMat = new THREE.MeshStandardMaterial({ color: 0x9b361e, roughness: 0.42, metalness: 0.06 });
+      for (let s = -1.35; s <= 1.35; s += 0.65) {
+        const link = new THREE.Mesh(new THREE.CapsuleGeometry(0.12, 0.34, 6, 12), sausageMat);
+        link.rotation.z = Math.PI / 2;
+        link.position.x = s;
+        link.castShadow = true;
+        skewerGroup.add(link);
+      }
+      meatsGroup.add(skewerGroup);
+
+      // Smoke puffs & ember sparks
+      const smokePuffs = [];
+      const smokeGeo = new THREE.SphereGeometry(0.18, 8, 8);
+      for (let i = 0; i < 16; i++) {
+        const sm = new THREE.Mesh(
+          smokeGeo,
+          new THREE.MeshBasicMaterial({ color: 0x8b7e78, transparent: true, opacity: 0.22 })
+        );
+        sm.position.set((Math.random() - 0.5) * 3.2, 0.9 + Math.random() * 2.2, (Math.random() - 0.5) * 1.6);
+        scene.add(sm);
+        smokePuffs.push({ mesh: sm, speed: 0.008 + Math.random() * 0.01 });
+      }
+
+      const sparks = [];
+      const sparkGeo = new THREE.SphereGeometry(0.03, 6, 6);
+      for (let i = 0; i < 24; i++) {
+        const sp = new THREE.Mesh(
+          sparkGeo,
+          new THREE.MeshBasicMaterial({ color: 0xffaa33, transparent: true, opacity: 0.9 })
+        );
+        sp.position.set((Math.random() - 0.5) * 3.6, 0.3 + Math.random() * 1.8, (Math.random() - 0.5) * 1.8);
+        scene.add(sp);
+        sparks.push({ mesh: sp, vy: 0.015 + Math.random() * 0.025 });
+      }
+
+      // Interactive state
       let flareBoost = 0;
+      let flipTarget = 0;
+      let rotY = 0.35;
+      let rotX = 0.48;
+      let zoom = 6.2;
+      let dragging = false;
+      let lastX = 0;
+      let lastY = 0;
 
-      const fatMat = new THREE.MeshStandardMaterial({ color: 0xf4c468, roughness: 0.3, metalness: 0.05 });
-      const sausageMat = new THREE.MeshStandardMaterial({ color: 0xa63a24, roughness: 0.35, metalness: 0.05 });
-
-      function buildMeats(meatKg) {
-        while (meatsGroup.children.length) meatsGroup.remove(meatsGroup.children[0]);
-        const steakMat = new THREE.MeshStandardMaterial({
-          map: meatTextures[currentPonto],
-          bumpMap: meatTextures[currentPonto],
-          bumpScale: 0.04,
-          roughness: currentPonto === 'carvao' ? 0.9 : 0.38,
-          metalness: 0.05
-        });
-
-        const count = Math.max(2, Math.min(8, Math.round(meatKg / 2.2)));
-        for (let i = 0; i < count; i++) {
-          const steakWrap = new THREE.Group();
-          const steak = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.28, 0.85), steakMat);
-          steak.castShadow = true;
-          steakWrap.add(steak);
-
-          // Golden picanha fat cap
-          const cap = new THREE.Mesh(new THREE.BoxGeometry(1.17, 0.11, 0.2), fatMat);
-          cap.position.set(0, 0.11, 0.36);
-          steakWrap.add(cap);
-
-          const row = Math.floor(i / 4);
-          const col = i % 4;
-          steakWrap.position.set(-2.0 + col * 1.35, 0.58, -0.65 + row * 1.2);
-          steakWrap.rotation.y = (Math.random() - 0.5) * 0.25;
-          steakWrap.userData = { isSteak: true, baseY: 0.58 };
-          meatsGroup.add(steakWrap);
-        }
-
-        // Rotating skewers (espetos) with linguica / chicken
-        const skewerCount = Math.max(1, Math.min(3, Math.ceil(count / 3)));
-        for (let s = 0; s < skewerCount; s++) {
-          const skewer = new THREE.Group();
-          const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 4.6, 8), chromeMat);
-          rod.rotation.x = Math.PI / 2;
-          skewer.add(rod);
-
-          for (let k = -1.3; k <= 1.3; k += 0.65) {
-            const link = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.45, 12), sausageMat);
-            link.rotation.x = Math.PI / 2;
-            link.position.z = k;
-            skewer.add(link);
-          }
-          skewer.position.set(-1.6 + s * 1.6, 1.15, 0);
-          skewer.userData = { isSkewer: true };
-          meatsGroup.add(skewer);
-        }
+      function updateCamera() {
+        camera.position.x = zoom * Math.sin(rotY) * Math.cos(rotX);
+        camera.position.y = zoom * Math.sin(rotX) + 0.6;
+        camera.position.z = zoom * Math.cos(rotY) * Math.cos(rotX);
+        camera.lookAt(0, 0.65, 0);
       }
+      updateCamera();
 
-      buildMeats(6.75);
+      container.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+      });
+      window.addEventListener('pointerup', () => { dragging = false; });
+      window.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        rotY -= (e.clientX - lastX) * 0.008;
+        rotX = Math.max(0.15, Math.min(1.25, rotX + (e.clientY - lastY) * 0.006));
+        lastX = e.clientX;
+        lastY = e.clientY;
+        updateCamera();
+      });
+      container.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        zoom = Math.max(3.8, Math.min(10.0, zoom + e.deltaY * 0.004));
+        updateCamera();
+      }, { passive: false });
 
-      // Flame & smoke particles
-      const particles = [];
-      const pGeo = new THREE.SphereGeometry(0.09, 6, 6);
-      for (let i = 0; i < 40; i++) {
-        const isSmoke = i >= 24;
-        const pMat = new THREE.MeshBasicMaterial({
-          color: isSmoke ? 0x55443d : (i % 2 === 0 ? 0xff5500 : 0xffb703),
-          transparent: true,
-          opacity: isSmoke ? 0.28 : 0.78
-        });
-        const p = new THREE.Mesh(pGeo, pMat);
-        p.userData = {
-          isSmoke,
-          speed: (isSmoke ? 0.012 : 0.024) + Math.random() * 0.018,
-          life: Math.random()
-        };
-        p.position.set((Math.random() - 0.5) * 5.0, 0.2 + Math.random() * 1.8, (Math.random() - 0.5) * 2.5);
-        scene.add(p);
-        particles.push(p);
-      }
-
-      // Public controls
-      window.grillFlipMeats = function () {
+      window.grillFlipMeats = () => {
         flipTarget += Math.PI;
-        flareBoost = 1.6;
-        if (typeof showToast === 'function') showToast('Virando a picanha na brasa! 🥩🔥');
+        flareBoost = Math.min(1.5, flareBoost + 0.6);
       };
 
-      window.grillAticarBrasa = function () {
-        flareBoost = 3.2;
-        if (typeof showToast === 'function') showToast('Sal grosso na brasa! Labareda XGH! 🧂🔥');
+      window.grillAticarBrasa = () => {
+        flareBoost = 2.2;
       };
 
-      window.grillSetPonto = function (ponto, btn) {
-        currentPonto = ponto;
-        document.querySelectorAll('.ponto-btn').forEach(b => b.classList.remove('active'));
+      window.grillSetPonto = (ponto, btn) => {
+        document.querySelectorAll('.ponto-btn').forEach((b) => b.classList.remove('active'));
         if (btn) btn.classList.add('active');
-        const label = ponto === 'sangrando' ? 'Sangrando' : (ponto === 'aoponto' ? 'Ao Ponto' : 'Carvao XGH');
-        const hud = document.getElementById('grillHud');
-        if (hud) hud.textContent = `🥩 Picanha, Linguiça & Espetos • Ponto: ${label}`;
-        buildMeats(window._lastMeatKg || 6.75);
-      };
-
-      window.updateGrillMeatCount = function (meatKg) {
-        window._lastMeatKg = meatKg;
-        buildMeats(meatKg);
+        if (ponto === 'sangrando') {
+          picanhaMat.color.setHex(0xb82820);
+          fatCapMat.color.setHex(0xffe6aa);
+          if (hud) hud.textContent = '🥩 Picanha, Costela & Espeto • Ponto: Sangrando';
+        } else if (ponto === 'carvao') {
+          picanhaMat.color.setHex(0x2a1812);
+          fatCapMat.color.setHex(0x523c2a);
+          if (hud) hud.textContent = '💀 Picanha, Costela & Espeto • Ponto: Carvão XGH';
+        } else {
+          picanhaMat.color.setHex(0xffffff);
+          fatCapMat.color.setHex(0xf4d28b);
+          if (hud) hud.textContent = '🥩 Picanha, Costela & Espeto • Ponto: Ao Ponto';
+        }
       };
 
       window.addEventListener('resize', () => {
-        if (!container.clientWidth) return;
-        camera.aspect = container.clientWidth / container.clientHeight;
+        const w = container.clientWidth || 720;
+        const h = container.clientHeight || 380;
+        camera.aspect = w / h;
         camera.updateProjectionMatrix();
-        renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.setSize(w, h);
       });
 
       const clock = new THREE.Clock();
       function animate() {
         requestAnimationFrame(animate);
         const t = clock.getElapsedTime();
+        flareBoost = Math.max(0, flareBoost - 0.015);
 
-        flareBoost = Math.max(0, flareBoost - 0.025);
-        emberLight1.intensity = 3.0 + Math.sin(t * 7.3) * 0.6 + flareBoost * 1.4;
-        emberLight2.intensity = 2.8 + Math.cos(t * 6.1) * 0.5 + flareBoost * 1.2;
+        fireLight.intensity = 6.0 + Math.sin(t * 11) * 1.1 + flareBoost * 4.5;
+        emberFill.intensity = 3.0 + Math.cos(t * 8) * 0.7 + flareBoost * 2.5;
 
-        flipCurrent += (flipTarget - flipCurrent) * 0.12;
-        meatsGroup.children.forEach((m, idx) => {
-          if (m.userData.isSteak) {
-            m.rotation.x = flipCurrent;
-            m.position.y = m.userData.baseY + Math.sin(t * 4 + idx) * 0.012;
-          } else if (m.userData.isSkewer) {
-            m.rotation.z = t * 1.1 + idx;
+        coals.forEach((c) => {
+          c.mesh.material.emissiveIntensity = 0.85 + Math.sin(t * 4 + c.phase) * 0.45 + flareBoost * 0.8;
+        });
+
+        picanhaGroup.rotation.x += (flipTarget - picanhaGroup.rotation.x) * 0.12;
+        costelaGroup.rotation.x += (flipTarget - costelaGroup.rotation.x) * 0.12;
+        skewerGroup.rotation.x = t * (0.9 + flareBoost * 0.8);
+
+        smokePuffs.forEach((s) => {
+          s.mesh.position.y += s.speed * (1 + flareBoost);
+          s.mesh.position.x += Math.sin(t + s.mesh.position.y) * 0.003;
+          if (s.mesh.position.y > 3.4) {
+            s.mesh.position.y = 0.85;
+            s.mesh.position.x = (Math.random() - 0.5) * 3.0;
           }
         });
 
-        coalMeshes.forEach((c, idx) => {
-          c.material.emissiveIntensity = 0.65 + Math.sin(t * 3.5 + idx) * 0.3 + flareBoost * 0.4;
-        });
-
-        particles.forEach((p) => {
-          p.position.y += p.userData.speed * (1 + flareBoost * 0.5);
-          p.position.x += Math.sin(t * 3 + p.position.y) * 0.004;
-          const maxH = p.userData.isSmoke ? 3.4 : 1.7 + flareBoost * 0.4;
-          if (p.position.y > maxH) {
-            p.position.y = 0.15;
-            p.position.x = (Math.random() - 0.5) * 5.0;
-            p.position.z = (Math.random() - 0.5) * 2.5;
+        sparks.forEach((sp) => {
+          sp.mesh.position.y += sp.vy * (1 + flareBoost * 1.4);
+          if (sp.mesh.position.y > 2.6) {
+            sp.mesh.position.y = 0.25;
+            sp.mesh.position.x = (Math.random() - 0.5) * 3.4;
           }
-          const scale = p.userData.isSmoke ? (0.8 + p.position.y * 0.45) : Math.max(0.1, 1.1 - p.position.y * 0.5);
-          p.scale.setScalar(scale);
         });
 
         renderer.render(scene, camera);
