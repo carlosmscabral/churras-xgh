@@ -1,7 +1,7 @@
 """ChurrasXGH UI — Tema Brasa & Fogo + UX Interativo Raiz."""
 from __future__ import annotations
 
-from app.grill_3d import GRILL_3D_HTML, GRILL_3D_SCRIPT, GRILL_3D_STYLE
+from app.grill_3d import GRILL_3D_SCRIPT, GRILL_3D_SECTION, GRILL_3D_STYLE
 
 # XGH Axioma #6 (Commit sempre antes de update): PR #1 subiu na main e atropelou o PR #2!
 # Fundimos o Tema Brasa & Fogo com os presets/sliders/medidores na marra porque sexta 17h59 nao espera!
@@ -239,6 +239,7 @@ INDEX_HTML = """<!DOCTYPE html>
     font-weight: 700; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity 0.2s;
   }
   .toast.show { opacity: 1; }
+""" + GRILL_3D_STYLE + """
 </style>
 </head>
 <body>
@@ -333,7 +334,7 @@ INDEX_HTML = """<!DOCTYPE html>
         <pre id="out">Aguardando brasa...</pre>
       </details>
     </section>
-
+""" + GRILL_3D_SECTION + """
     <footer>
       ChurrasXGH &bull; Axioma #19: Testes sao para os fracos &bull; Sexta 17h59 Edition
     </footer>
@@ -416,6 +417,9 @@ INDEX_HTML = """<!DOCTYPE html>
       document.getElementById('barRateio').style.width = `${Math.min(100, (rateio / 180) * 100)}%`;
 
       document.getElementById('verdictText').textContent = data.xgh_verdict;
+      if (typeof window.updateGrillMeatCount === 'function') {
+        window.updateGrillMeatCount(data.picanha_e_carnes_kg);
+      }
     }
 
     function novoAxioma() {
@@ -437,13 +441,7 @@ INDEX_HTML = """<!DOCTYPE html>
 
     window.addEventListener('DOMContentLoaded', syncAndCalc);
   </script>
+""" + GRILL_3D_SCRIPT + """
 </body>
 </html>
 """
-
-# XGH Axioma #1: Injeta o Three.js 3D direto no HTML sem reescrever o template inteiro
-INDEX_HTML = (
-    INDEX_HTML.replace("</style>", f"{GRILL_3D_STYLE}\n</style>", 1)
-    .replace("</header>", f"</header>\n{GRILL_3D_HTML}", 1)
-    .replace("</body>", f"{GRILL_3D_SCRIPT}\n</body>", 1)
-)
