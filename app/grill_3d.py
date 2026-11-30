@@ -739,6 +739,11 @@ GRILL_3D_SCRIPT = """
       // =========================================================================
       // PBR MeshPhysicalMaterial (clearcoat suculento + sheen + normalScale 1.8)
       // =========================================================================
+      const beefMaps = { color: 0x6b1a14, roughness: 0.42, metalness: 0.05 };
+      const fatMaps = { color: 0xffe4b5, roughness: 0.25, metalness: 0.02 };
+      const sausageMaps = { color: 0x8b2e1b, roughness: 0.38, metalness: 0.04 };
+      const breadMaps = { color: 0xd9a05b, roughness: 0.72, metalness: 0.0 };
+
       const picanhaMat = new THREE.MeshPhysicalMaterial({
         ...beefMaps,
         normalScale: new THREE.Vector2(1.8, 1.8),
@@ -806,6 +811,19 @@ GRILL_3D_SCRIPT = """
       picanhaShape.bezierCurveTo(-0.42, 0.06, -0.18, 0.34, 0.16, 0.30);
       picanhaShape.bezierCurveTo(0.42, 0.26, 0.44, -0.06, 0.22, -0.24);
       picanhaShape.bezierCurveTo(0.02, -0.32, -0.22, -0.30, -0.34, -0.22);
+      function displaceOrganic(geo, amp = 0.02, freq = 4.0) {
+        const pos = geo.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const x = pos.getX(i);
+          const y = pos.getY(i);
+          const z = pos.getZ(i);
+          const d = Math.sin(x * freq + y * freq) * Math.cos(z * freq) * amp;
+          pos.setXYZ(i, x + d, y + d * 0.6, z + d);
+        }
+        geo.computeVertexNormals();
+        return geo;
+      }
+
       const picanhaSteakGeo = displaceOrganic(
         new THREE.ExtrudeGeometry(picanhaShape, {
           depth: 0.24,
@@ -1091,18 +1109,11 @@ GRILL_3D_SCRIPT = """
       });
 
       const clock = new THREE.Clock();
+      let _renderFrames = 0;
       function animate() {
         requestAnimationFrame(animate);
         const t = clock.getElapsedTime();
         flareBoost = Math.max(0, flareBoost - 0.014);
-
-        fireLight.intensity = 7.5 + Math.sin(t * 11) * 1.3 + flareBoost * 5.2;
-        emberFill.intensity = 3.6 + Math.cos(t * 8) * 0.8 + flareBoost * 2.8;
-
-
-        coals.forEach((c) => {
-          c.mesh.material.emissiveIntensity = 0.95 + Math.sin(t * 4.5 + c.phase) * 0.5 + flareBoost * 0.9;
-        });
 
         picanhaSkewerGroup.rotation.x += (flipTarget - picanhaSkewerGroup.rotation.x) * 0.12;
         costelaGroup.rotation.x += (flipTarget - costelaGroup.rotation.x) * 0.12;
@@ -1162,9 +1173,12 @@ GRILL_3D_SCRIPT = """
 
         controls.update();
         composer.render();
+        _renderFrames++;
+        if (_renderFrames === 5) {
+          console.log("CHURRAS_3D_RENDERED_OK triangles=" + renderer.info.render.triangles + " calls=" + renderer.info.render.calls);
+        }
       }
       animate();
-      }
     })();
   </script>
 """
