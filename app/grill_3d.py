@@ -159,6 +159,23 @@ GRILL_3D_STYLE = """
     background: rgba(255, 85, 0, 0.25);
     color: #fff;
   }
+  .brilho-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+  .brilho-group input[type="range"] {
+    width: 72px;
+    accent-color: var(--ember, #ff5500);
+    cursor: pointer;
+  }
   @media (max-width: 640px) {
     .grill-canvas-wrap { height: 320px; }
     .ponto-group { margin-left: 0; }
@@ -192,6 +209,11 @@ GRILL_3D_SECTION = """
           <button class="ponto-btn" onclick="window.grillSetPonto && window.grillSetPonto('bempassada', this)">🥩 Bem Passada</button>
           <button class="ponto-btn" onclick="window.grillSetPonto && window.grillSetPonto('carvao', this)">💀 Carvão XGH</button>
         </div>
+        <div class="brilho-group" title="Ajustar brilho / exposição 3D">
+          <span>☀️ Brilho</span>
+          <input type="range" id="grillBrilhoSlider" min="0.45" max="1.25" step="0.05" value="0.85" oninput="window.grillSetBrightness && window.grillSetBrightness(this.value)" />
+          <span id="grillBrilhoVal">0.85</span>
+        </div>
       </div>
     </section>
 """
@@ -220,7 +242,7 @@ GRILL_3D_SCRIPT = """
       renderer.setSize(width, height);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.15;
+      renderer.toneMappingExposure = 0.85;
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       container.appendChild(renderer.domElement);
@@ -232,6 +254,7 @@ GRILL_3D_SCRIPT = """
       // CRITICAL FOR PS5 REALISM: RoomEnvironment IBL reflections
       const pmremGenerator = new THREE.PMREMGenerator(renderer);
       scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+      scene.environmentIntensity = 0.35;
 
       const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 80);
       camera.position.set(2.4, 2.75, 5.1);
@@ -253,14 +276,14 @@ GRILL_3D_SCRIPT = """
       // Post-processing: EffectComposer + UnrealBloomPass + OutputPass
       const composer = new EffectComposer(renderer);
       composer.addPass(new RenderPass(scene, camera));
-      const bloomPass = new UnrealBloomPass(new THREE.Vector2(width, height), 0.55, 0.45, 0.82);
+      const bloomPass = new UnrealBloomPass(new THREE.Vector2(width, height), 0.22, 0.30, 0.88);
       composer.addPass(bloomPass);
       composer.addPass(new OutputPass());
 
       // Cinematic Lighting: Warm key spot + cool rim + flickering multi-point ember lights
-      scene.add(new THREE.AmbientLight(0x281610, 0.7));
+      scene.add(new THREE.AmbientLight(0x281610, 0.30));
 
-      const keySpot = new THREE.SpotLight(0xffe0b8, 28, 20, Math.PI / 4, 0.45, 1.4);
+      const keySpot = new THREE.SpotLight(0xffe0b8, 12, 20, Math.PI / 4, 0.45, 1.4);
       keySpot.position.set(3.2, 6.2, 3.8);
       keySpot.castShadow = true;
       keySpot.shadow.mapSize.set(2048, 2048);
@@ -268,15 +291,15 @@ GRILL_3D_SCRIPT = """
       keySpot.shadow.normalBias = 0.02;
       scene.add(keySpot);
 
-      const rimLight = new THREE.DirectionalLight(0x88b4ff, 1.15);
+      const rimLight = new THREE.DirectionalLight(0x88b4ff, 0.50);
       rimLight.position.set(-4.5, 4.0, -4.0);
       scene.add(rimLight);
 
-      const fireLight1 = new THREE.PointLight(0xff5500, 10.0, 12, 1.5);
+      const fireLight1 = new THREE.PointLight(0xff5500, 4.2, 12, 1.5);
       fireLight1.position.set(-0.9, 0.42, 0.1);
       scene.add(fireLight1);
 
-      const fireLight2 = new THREE.PointLight(0xff3300, 9.0, 12, 1.5);
+      const fireLight2 = new THREE.PointLight(0xff3300, 3.8, 12, 1.5);
       fireLight2.position.set(0.95, 0.42, -0.1);
       scene.add(fireLight2);
 
@@ -520,9 +543,9 @@ GRILL_3D_SCRIPT = """
             float heat = smoothstep(0.32, 0.85, n + wave * 0.25 + uFlare * 0.45);
 
             vec3 charDark = vec3(0.04, 0.02, 0.02);
-            vec3 emberRed = vec3(1.1, 0.14, 0.01);
-            vec3 emberOrange = vec3(2.4, 0.65, 0.05);
-            vec3 emberWhite = vec3(3.8, 2.6, 1.2);
+            vec3 emberRed = vec3(0.75, 0.08, 0.01);
+            vec3 emberOrange = vec3(1.35, 0.36, 0.03);
+            vec3 emberWhite = vec3(1.85, 1.15, 0.45);
 
             vec3 col = mix(charDark, emberRed, smoothstep(0.0, 0.4, heat));
             col = mix(col, emberOrange, smoothstep(0.4, 0.78, heat));
@@ -617,13 +640,13 @@ GRILL_3D_SCRIPT = """
             float alpha = smoothstep(0.22, 0.68, shape + n * 0.48 + uFlare * 0.2);
             alpha *= smoothstep(0.0, 0.12, uv.y) * (1.0 - smoothstep(0.75, 1.0, uv.y));
 
-            vec3 blueCore = vec3(0.35, 0.65, 2.2);
-            vec3 yellowMid = vec3(2.8, 1.8, 0.25);
-            vec3 orangeTip = vec3(2.2, 0.35, 0.02);
+            vec3 blueCore = vec3(0.25, 0.45, 1.3);
+            vec3 yellowMid = vec3(1.5, 0.85, 0.12);
+            vec3 orangeTip = vec3(1.4, 0.22, 0.02);
 
             vec3 col = mix(blueCore, yellowMid, smoothstep(0.05, 0.35, uv.y));
             col = mix(col, orangeTip, smoothstep(0.35, 0.85, uv.y));
-            gl_FragColor = vec4(col * (1.0 + uFlare * 0.5), alpha * 0.85);
+            gl_FragColor = vec4(col * (0.55 + uFlare * 0.25), alpha * 0.52);
           }
         `,
       });
@@ -1108,6 +1131,14 @@ GRILL_3D_SCRIPT = """
         composer.setSize(w, h);
       });
 
+      let userBrightness = 0.85;
+      window.grillSetBrightness = (val) => {
+        userBrightness = parseFloat(val) || 0.85;
+        renderer.toneMappingExposure = userBrightness;
+        const el = document.getElementById('grillBrilhoVal');
+        if (el) el.textContent = userBrightness.toFixed(2);
+      };
+
       const clock = new THREE.Clock();
       let _renderFrames = 0;
       function animate() {
@@ -1122,9 +1153,9 @@ GRILL_3D_SCRIPT = """
         flameUniforms.uTime.value = t;
         flameUniforms.uFlare.value = flareBoost;
 
-        fireLight1.intensity = 9.5 + Math.sin(t * 11.3) * 2.2 + flareBoost * 6.0;
-        fireLight2.intensity = 8.5 + Math.cos(t * 9.7) * 2.0 + flareBoost * 5.5;
-        bloomPass.strength = 0.52 + flareBoost * 0.25;
+        fireLight1.intensity = 4.0 + Math.sin(t * 11.3) * 0.9 + Math.min(flareBoost, 1.5) * 2.2;
+        fireLight2.intensity = 3.6 + Math.cos(t * 9.7) * 0.8 + Math.min(flareBoost, 1.5) * 2.0;
+        bloomPass.strength = (0.22 + Math.min(flareBoost, 1.5) * 0.08) * (userBrightness / 0.85);
 
         // Animated boiling meat juices / clearcoatRoughness
         const juiceRough = 0.06 + (Math.sin(t * 6.5) * 0.5 + 0.5) * 0.12;
