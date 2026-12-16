@@ -379,7 +379,7 @@ INDEX_HTML = """<!DOCTYPE html>
       <div class="actions">
         <button class="btn-brasa" onclick="calcular()">🔥 Acender a Brasa &amp; Calcular</button>
         <button class="btn-secondary" onclick="copiarLista()">📋 Copiar Lista pro WhatsApp</button>
-        <button class="btn-secondary" onclick="novoAxioma()">🎲 Axioma XGH Aleatório</button>
+        <button class="btn-secondary" onclick="novoAxioma()">🎲 Axioma + Desculpa Pronta</button>
       </div>
 
       <div class="results-grid">
@@ -410,7 +410,8 @@ INDEX_HTML = """<!DOCTYPE html>
       </div>
 
       <div class="axiom-box" id="verdictBox">
-        <strong>🔥 Veredito XGH:</strong> <span id="verdictText">Carregando brasa...</span>
+        <div><strong>🔥 Veredito XGH:</strong> <span id="verdictText">Carregando brasa...</span></div>
+        <div style="margin-top:8px;"><strong>🗣️ Desculpa Pronta:</strong> <span id="excuseText">Carregando desculpa...</span></div>
       </div>
 
       <div class="thermo-card">
@@ -429,6 +430,49 @@ INDEX_HTML = """<!DOCTYPE html>
         <summary>Ver JSON raiz da API (/api/calcular)</summary>
         <pre id="out">Aguardando brasa...</pre>
       </details>
+
+      <div class="axiom-box" id="caloteBox" style="margin-top: 18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <strong>🏆 Placar de Caloteiros Fictícios (Zoação Oficial)</strong>
+          <button type="button" onclick="zoarCaloteiro()" style="padding:6px 12px; border-radius:8px; border:1px solid var(--border-ember); background:rgba(255,85,0,0.18); color:var(--gold); font-weight:700; cursor:pointer;">🔥 Zoar Caloteiro</button>
+        </div>
+        <ol id="caloteRanking" style="margin:0; padding-left:20px; line-height:1.65; color:var(--text-main);">
+          <li><strong>Zé da Picanha Invisível</strong> — 99 pts de cara-de-pau <em>("Trouxe um pacote de guardanapo e comeu 2kg de contra-filé")</em></li>
+          <li><strong>Tio do "Esqueci a Carteira"</strong> — 87 pts <em>("O Pix caiu? Aqui tá sem sinal na churrasqueira...")</em></li>
+          <li><strong>Primo do "Só Vou Tomar Água"</strong> — 74 pts <em>("Secou 12 latas e ainda levou marmita")</em></li>
+          <li><strong>Cunhado do "Traz o Gelo"</strong> — 62 pts <em>("Chegou às 21h quando a brasa já virou cinza")</em></li>
+        </ol>
+        <div id="zoacaoMsg" style="margin-top:10px; font-size:0.9rem; color:var(--gold);"></div>
+      </div>
+    </section>
+
+    <section class="card" id="propinaCard" style="margin-top: 20px; padding: 22px; border-radius: 18px; background: var(--bg-card); border: 1px solid var(--border-ember);">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px;">
+        <div>
+          <h2 style="margin: 0; font-family: 'Bebas Neue', sans-serif; font-size: 1.7rem; letter-spacing: 0.04em; color: var(--gold);">
+            🪙 Caixinha de Propina Ficticia do Churrasqueiro
+          </h2>
+          <p style="margin: 4px 0 0; font-size: 0.85rem; color: var(--text-muted);">
+            Moeda de mentirinha (XGH$) &bull; Zero dinheiro real &bull; Fure a fila com dignidade XGH
+          </p>
+        </div>
+        <div style="padding: 8px 14px; border-radius: 12px; background: rgba(255, 183, 3, 0.12); border: 1px solid rgba(255, 183, 3, 0.35); font-weight: 800; color: var(--gold);">
+          Total na Caixinha: <span id="propinaTotal">0</span> XGH$
+        </div>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+        <button type="button" onclick="darPropina('picanha', 10)" style="flex: 1; min-width: 220px; padding: 12px 16px; border-radius: 12px; border: 1px solid rgba(230, 57, 70, 0.55); background: rgba(230, 57, 70, 0.18); color: var(--text-main); font-weight: 700; cursor: pointer;">
+          🥩 Furar Fila da Picanha (-10 XGH$ ficticios)
+        </button>
+        <button type="button" onclick="darPropina('playlist', 5)" style="flex: 1; min-width: 220px; padding: 12px 16px; border-radius: 12px; border: 1px solid rgba(255, 140, 0, 0.55); background: rgba(255, 140, 0, 0.18); color: var(--text-main); font-weight: 700; cursor: pointer;">
+          🎵 Furar Fila da Playlist (-5 XGH$ ficticios)
+        </button>
+      </div>
+
+      <div class="axiom-box" id="propinaStatus" style="margin: 0;">
+        <strong>🔥 Status da Fila:</strong> <span id="propinaMsg">Ninguem furou a fila ainda. O churrasqueiro esta de olho...</span>
+      </div>
     </section>
 """ + GRILL_3D_SECTION + """
     <footer>
@@ -447,6 +491,15 @@ INDEX_HTML = """<!DOCTYPE html>
       "Axioma #8: Se faltar carne, a culpa e do estagiario.",
       "Axioma #10: So remenda por cima que sexta 18h ninguem ve.",
       "Axioma #19: Testes sao para os fracos. Testa direto na churrasqueira!"
+    ];
+
+    const DESCULPAS = [
+      "Meu Pix ta fora do ar, segunda-feira eu acerto sem falta!",
+      "Fui buscar gelo no posto e peguei um transito absurdo.",
+      "Trouxe 2 pacotes de pao de alho, ja conta como minha parte da picanha.",
+      "To de dieta hoje, so vim beliscar uma linguicinha.",
+      "O carvao tava umido, por isso a carne demorou 3 horas.",
+      "Esqueci a carteira no outro carro, mas na proxima eu pago dobrado!"
     ];
 
     let lastData = null;
@@ -514,6 +567,8 @@ INDEX_HTML = """<!DOCTYPE html>
 
       document.getElementById('verdictText').textContent = data.xgh_verdict;
       updateThermometer(data.adults + data.caloteiros);
+      const excusePick = DESCULPAS[Math.floor(Math.random() * DESCULPAS.length)];
+      document.getElementById('excuseText').textContent = excusePick;
       if (typeof window.updateGrillMeatCount === 'function') {
         window.updateGrillMeatCount(data.picanha_e_carnes_kg);
       }
@@ -521,8 +576,46 @@ INDEX_HTML = """<!DOCTYPE html>
 
     function novoAxioma() {
       const pick = AXIOMAS[Math.floor(Math.random() * AXIOMAS.length)];
+      const excusePick = DESCULPAS[Math.floor(Math.random() * DESCULPAS.length)];
       document.getElementById('verdictText').textContent = pick;
-      showToast('Axioma XGH sorteado!');
+      document.getElementById('excuseText').textContent = excusePick;
+      showToast('Axioma XGH + Desculpa sorteados!');
+    }
+
+    let propinaAcumulada = 0;
+    const DESCUlPAS_PROPINA = {
+      picanha: [
+        "Picanha mal passada desviada direto pro seu prato! (Moeda de mentirinha)",
+        "Churrasqueiro piscou e voce furou 4 pessoas na fila da tabua!",
+        "Propina ficticia aceita! Primeiro corte da picanha garantido."
+      ],
+      playlist: [
+        "Modo modao/pagode ativado na marra! Proxima musica e sua!",
+        "DJ da churrasqueira subornado com sucesso (0 reais gastos)!",
+        "Playlist furada! Toca aquele som proibido da sexta 17h59!"
+      ]
+    };
+
+    function darPropina(tipo, valor) {
+      propinaAcumulada += valor;
+      document.getElementById('propinaTotal').textContent = propinaAcumulada;
+      const lista = DESCUlPAS_PROPINA[tipo] || DESCUlPAS_PROPINA.picanha;
+      const msg = lista[Math.floor(Math.random() * lista.length)];
+      document.getElementById('propinaMsg').textContent = `${msg} (+${valor} XGH$ ficticios na caixinha)`;
+      showToast(tipo === 'picanha' ? '🥩 Furou a fila da picanha! (XGH$)' : '🎵 Furou a fila da playlist! (XGH$)');
+    }
+
+    const ZOACOES = [
+      "🚨 Alerta de churrasco: quem traz só refrigerante quente não opina no ponto da picanha!",
+      "🥩 Regra da brasa: caloteiro fictício só pega a ponta queimada da linguiça.",
+      "🧊 Chegou sem nada? Vai ficar responsável por abanar a churrasqueira até 22h!",
+      "🍖 Picanha sumiu da tábua? Suspeito nº 1: Zé da Picanha Invisível."
+    ];
+
+    function zoarCaloteiro() {
+      const pick = ZOACOES[Math.floor(Math.random() * ZOACOES.length)];
+      document.getElementById('zoacaoMsg').textContent = pick;
+      showToast('Zoação de churrasco disparada! 🔥');
     }
 
     async function copiarLista() {
