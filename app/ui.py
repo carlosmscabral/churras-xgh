@@ -341,6 +341,20 @@ INDEX_HTML = """<!DOCTYPE html>
         <summary>Ver JSON raiz da API (/api/calcular)</summary>
         <pre id="out">Aguardando brasa...</pre>
       </details>
+
+      <div class="axiom-box" id="caloteBox" style="margin-top: 18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <strong>🏆 Placar de Caloteiros Fictícios (Zoação Oficial)</strong>
+          <button type="button" onclick="zoarCaloteiro()" style="padding:6px 12px; border-radius:8px; border:1px solid var(--border-ember); background:rgba(255,85,0,0.18); color:var(--gold); font-weight:700; cursor:pointer;">🔥 Zoar Caloteiro</button>
+        </div>
+        <ol id="caloteRanking" style="margin:0; padding-left:20px; line-height:1.65; color:var(--text-main);">
+          <li><strong>Zé da Picanha Invisível</strong> — 99 pts de cara-de-pau <em>("Trouxe um pacote de guardanapo e comeu 2kg de contra-filé")</em></li>
+          <li><strong>Tio do "Esqueci a Carteira"</strong> — 87 pts <em>("O Pix caiu? Aqui tá sem sinal na churrasqueira...")</em></li>
+          <li><strong>Primo do "Só Vou Tomar Água"</strong> — 74 pts <em>("Secou 12 latas e ainda levou marmita")</em></li>
+          <li><strong>Cunhado do "Traz o Gelo"</strong> — 62 pts <em>("Chegou às 21h quando a brasa já virou cinza")</em></li>
+        </ol>
+        <div id="zoacaoMsg" style="margin-top:10px; font-size:0.9rem; color:var(--gold);"></div>
+      </div>
     </section>
 """ + GRILL_3D_SECTION + """
     <footer>
@@ -434,6 +448,19 @@ INDEX_HTML = """<!DOCTYPE html>
       const pick = AXIOMAS[Math.floor(Math.random() * AXIOMAS.length)];
       document.getElementById('verdictText').textContent = pick;
       showToast('Axioma XGH sorteado!');
+    }
+
+    const ZOACOES = [
+      "🚨 Alerta de churrasco: quem traz só refrigerante quente não opina no ponto da picanha!",
+      "🥩 Regra da brasa: caloteiro fictício só pega a ponta queimada da linguiça.",
+      "🧊 Chegou sem nada? Vai ficar responsável por abanar a churrasqueira até 22h!",
+      "🍖 Picanha sumiu da tábua? Suspeito nº 1: Zé da Picanha Invisível."
+    ];
+
+    function zoarCaloteiro() {
+      const pick = ZOACOES[Math.floor(Math.random() * ZOACOES.length)];
+      document.getElementById('zoacaoMsg').textContent = pick;
+      showToast('Zoação de churrasco disparada! 🔥');
     }
 
     async function copiarLista() {
