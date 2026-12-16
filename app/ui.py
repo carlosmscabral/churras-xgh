@@ -248,10 +248,86 @@ INDEX_HTML = """<!DOCTYPE html>
   }
   .toast.show { opacity: 1; }
 """ + GRILL_3D_STYLE + """
+  .emergency-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 18px;
+    margin-bottom: 16px;
+    border-radius: 14px;
+    background: linear-gradient(90deg, rgba(230, 57, 70, 0.25), rgba(255, 85, 0, 0.22));
+    border: 1px solid rgba(230, 57, 70, 0.6);
+    color: #ffe8e8;
+    font-size: 0.9rem;
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgba(230, 57, 70, 0.18);
+  }
+  .emergency-btn {
+    background: rgba(230, 57, 70, 0.85);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .emergency-btn:hover { background: #e63946; }
+  .thermo-card {
+    margin-top: 16px;
+    padding: 16px 18px;
+    border-radius: 14px;
+    background: rgba(18, 11, 8, 0.85);
+    border: 1px solid var(--border-ember);
+  }
+  .thermo-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+    font-weight: 700;
+  }
+  .thermo-temp {
+    font-family: 'Bebas Neue', system-ui, sans-serif;
+    font-size: 1.6rem;
+    color: var(--gold);
+    letter-spacing: 0.04em;
+  }
+  .thermo-bar {
+    height: 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .thermo-fill {
+    height: 100%;
+    width: 65%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ffb703, #ff5500, #e63946);
+    transition: width 0.35s ease;
+  }
+  .thermo-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 0.84rem;
+    color: var(--text-muted);
+  }
 </style>
 </head>
 <body>
   <main class="container">
+    <div class="emergency-banner" id="emergencyBanner">
+      <span id="emergencyText">🚨 EMERGÊNCIA DO CHURRASQUEIRO: Picanha entrando na grelha — proibido falar de deploy até virar!</span>
+      <button class="emergency-btn" onclick="nextEmergency()">📢 Próximo Alerta</button>
+    </div>
     <header class="hero">
       <div class="badge-xgh">
         <span class="pulse-dot"></span>
@@ -335,6 +411,18 @@ INDEX_HTML = """<!DOCTYPE html>
 
       <div class="axiom-box" id="verdictBox">
         <strong>🔥 Veredito XGH:</strong> <span id="verdictText">Carregando brasa...</span>
+      </div>
+
+      <div class="thermo-card">
+        <div class="thermo-head">
+          <span>🌡️ Termômetro Fictício do Carvão &amp; Picanha</span>
+          <span class="thermo-temp" id="thermoTemp">340°C</span>
+        </div>
+        <div class="thermo-bar"><div class="thermo-fill" id="thermoFill"></div></div>
+        <div class="thermo-foot">
+          <span id="thermoStatus">Ponto ideal da picanha (brasa firme!)</span>
+          <button class="step-btn" style="width:auto;padding:6px 12px;font-size:0.8rem;" onclick="abanarBrasa()">💨 Abanar Brasa</button>
+        </div>
       </div>
 
       <details>
@@ -425,6 +513,7 @@ INDEX_HTML = """<!DOCTYPE html>
       document.getElementById('barRateio').style.width = `${Math.min(100, (rateio / 180) * 100)}%`;
 
       document.getElementById('verdictText').textContent = data.xgh_verdict;
+      updateThermometer(data.adults + data.caloteiros);
       if (typeof window.updateGrillMeatCount === 'function') {
         window.updateGrillMeatCount(data.picanha_e_carnes_kg);
       }
@@ -445,6 +534,39 @@ INDEX_HTML = """<!DOCTYPE html>
       } catch {
         showToast('Copia manual: ' + lastData.picanha_e_carnes_kg + 'kg carne');
       }
+    }
+
+    const EMERGENCIES = [
+      "🚨 EMERGÊNCIA DO CHURRASQUEIRO: Picanha entrando na grelha — proibido falar de deploy até virar!",
+      "🚨 ALERTA DE CARVÃO: Estagiário trouxe saco molhado! Ativar modo secador de cabelo!",
+      "🚨 CÓDIGO VERMELHO: Alguém trouxe linguiça de frango pro churrasco de sexta 17h59!",
+      "🚨 AVISO DA CHURRASQUEIRA: Quem não ajudou a acender o fogo só come ponta queimada!"
+    ];
+    let emergencyIdx = 0;
+    let brasaBoost = 0;
+
+    function nextEmergency() {
+      emergencyIdx = (emergencyIdx + 1) % EMERGENCIES.length;
+      document.getElementById('emergencyText').textContent = EMERGENCIES[emergencyIdx];
+    }
+
+    function updateThermometer(totalPeople) {
+      const temp = Math.min(480, Math.max(180, 240 + (totalPeople * 4) + brasaBoost));
+      const pct = Math.min(100, Math.max(10, ((temp - 150) / 330) * 100));
+      let status = "Brasa morna — precisa abanar!";
+      if (temp >= 380) status = "🔥 Modo Vulcão Sexta 17h59! Cuidado pra não torrar a picanha!";
+      else if (temp >= 300) status = "🥩 Ponto ideal da picanha (brasa firme!)";
+      document.getElementById('thermoTemp').textContent = `${temp}°C`;
+      document.getElementById('thermoFill').style.width = `${pct}%`;
+      document.getElementById('thermoStatus').textContent = status;
+    }
+
+    function abanarBrasa() {
+      brasaBoost = (brasaBoost + 35) % 140;
+      const a = Number(document.getElementById('adults').value);
+      const c = Number(document.getElementById('caloteiros').value);
+      updateThermometer(a + c);
+      showToast('💨 Brasa abanada! Temperatura subiu!');
     }
 
     window.addEventListener('DOMContentLoaded', syncAndCalc);
