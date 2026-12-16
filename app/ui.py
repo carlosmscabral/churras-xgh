@@ -303,7 +303,7 @@ INDEX_HTML = """<!DOCTYPE html>
       <div class="actions">
         <button class="btn-brasa" onclick="calcular()">🔥 Acender a Brasa &amp; Calcular</button>
         <button class="btn-secondary" onclick="copiarLista()">📋 Copiar Lista pro WhatsApp</button>
-        <button class="btn-secondary" onclick="novoAxioma()">🎲 Axioma XGH Aleatório</button>
+        <button class="btn-secondary" onclick="novoAxioma()">🎲 Axioma + Desculpa Pronta</button>
       </div>
 
       <div class="results-grid">
@@ -334,7 +334,8 @@ INDEX_HTML = """<!DOCTYPE html>
       </div>
 
       <div class="axiom-box" id="verdictBox">
-        <strong>🔥 Veredito XGH:</strong> <span id="verdictText">Carregando brasa...</span>
+        <div><strong>🔥 Veredito XGH:</strong> <span id="verdictText">Carregando brasa...</span></div>
+        <div style="margin-top:8px;"><strong>🗣️ Desculpa Pronta:</strong> <span id="excuseText">Carregando desculpa...</span></div>
       </div>
 
       <details>
@@ -359,6 +360,15 @@ INDEX_HTML = """<!DOCTYPE html>
       "Axioma #8: Se faltar carne, a culpa e do estagiario.",
       "Axioma #10: So remenda por cima que sexta 18h ninguem ve.",
       "Axioma #19: Testes sao para os fracos. Testa direto na churrasqueira!"
+    ];
+
+    const DESCULPAS = [
+      "Meu Pix ta fora do ar, segunda-feira eu acerto sem falta!",
+      "Fui buscar gelo no posto e peguei um transito absurdo.",
+      "Trouxe 2 pacotes de pao de alho, ja conta como minha parte da picanha.",
+      "To de dieta hoje, so vim beliscar uma linguicinha.",
+      "O carvao tava umido, por isso a carne demorou 3 horas.",
+      "Esqueci a carteira no outro carro, mas na proxima eu pago dobrado!"
     ];
 
     let lastData = null;
@@ -425,6 +435,8 @@ INDEX_HTML = """<!DOCTYPE html>
       document.getElementById('barRateio').style.width = `${Math.min(100, (rateio / 180) * 100)}%`;
 
       document.getElementById('verdictText').textContent = data.xgh_verdict;
+      const excusePick = DESCULPAS[Math.floor(Math.random() * DESCULPAS.length)];
+      document.getElementById('excuseText').textContent = excusePick;
       if (typeof window.updateGrillMeatCount === 'function') {
         window.updateGrillMeatCount(data.picanha_e_carnes_kg);
       }
@@ -432,8 +444,10 @@ INDEX_HTML = """<!DOCTYPE html>
 
     function novoAxioma() {
       const pick = AXIOMAS[Math.floor(Math.random() * AXIOMAS.length)];
+      const excusePick = DESCULPAS[Math.floor(Math.random() * DESCULPAS.length)];
       document.getElementById('verdictText').textContent = pick;
-      showToast('Axioma XGH sorteado!');
+      document.getElementById('excuseText').textContent = excusePick;
+      showToast('Axioma XGH + Desculpa sorteados!');
     }
 
     async function copiarLista() {
