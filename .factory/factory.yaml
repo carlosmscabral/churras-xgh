@@ -68,7 +68,7 @@ git_flow:
   ci_platform: github-actions
   pr_template: null
   workflows:
-  - .github/workflows/generic-verdict-gate.yml
+  - .github/workflows/xgh-compilou.yml
   has_codeowners: false
 commands:
   build: docker build -t churras-xgh .
