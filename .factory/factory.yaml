@@ -68,8 +68,9 @@ git_flow:
   ci_platform: github-actions
   pr_template: null
   workflows:
-  - .github/workflows/xgh-compilou.yml
+  - .github/workflows/generic-l1-ci.yml
   has_codeowners: false
+  ci_gate: l1-only
 commands:
   build: docker build -t churras-xgh .
   lint: ./scripts/xgh-compilou.sh
@@ -145,7 +146,7 @@ overlay_skills:
   - developer
   - generic-deployer
 - dir: skills/churras-xgh-repo-conventions
-  version: 1.0.6108
+  version: 1.0.4108
 kaizen:
   enabled: true
   schedule_cron: 0 0 * * *

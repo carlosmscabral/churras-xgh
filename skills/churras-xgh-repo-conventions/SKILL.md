@@ -16,7 +16,7 @@ description: Repository commands, Git Flow rules, and absorbed conventions for c
 - Base branch: `main`
 - Branch naming pattern: `xgh/<issue>-<slug>`
 - Commit convention: `xgh-compilou-subiu`
-- CI platform: `none` (PR template: `none`)
+- CI platform: `github-actions` (PR template: `none`)
 - Pre-existing AI coding files preserved in place: `none`
 - Chefe (sw-coordinator) usa tier large (thinking_level 10) e despacha devs sob demanda via chat ou CLI.
 - Watcher automatico de issues fica desligado porque jogo-de-navinha-2-0 ocupa o slot unico do Hub.
