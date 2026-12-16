@@ -343,6 +343,35 @@ INDEX_HTML = """<!DOCTYPE html>
         <pre id="out">Aguardando brasa...</pre>
       </details>
     </section>
+
+    <section class="card" id="propinaCard" style="margin-top: 20px; padding: 22px; border-radius: 18px; background: var(--bg-card); border: 1px solid var(--border-ember);">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px;">
+        <div>
+          <h2 style="margin: 0; font-family: 'Bebas Neue', sans-serif; font-size: 1.7rem; letter-spacing: 0.04em; color: var(--gold);">
+            🪙 Caixinha de Propina Ficticia do Churrasqueiro
+          </h2>
+          <p style="margin: 4px 0 0; font-size: 0.85rem; color: var(--text-muted);">
+            Moeda de mentirinha (XGH$) &bull; Zero dinheiro real &bull; Fure a fila com dignidade XGH
+          </p>
+        </div>
+        <div style="padding: 8px 14px; border-radius: 12px; background: rgba(255, 183, 3, 0.12); border: 1px solid rgba(255, 183, 3, 0.35); font-weight: 800; color: var(--gold);">
+          Total na Caixinha: <span id="propinaTotal">0</span> XGH$
+        </div>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+        <button type="button" onclick="darPropina('picanha', 10)" style="flex: 1; min-width: 220px; padding: 12px 16px; border-radius: 12px; border: 1px solid rgba(230, 57, 70, 0.55); background: rgba(230, 57, 70, 0.18); color: var(--text-main); font-weight: 700; cursor: pointer;">
+          🥩 Furar Fila da Picanha (-10 XGH$ ficticios)
+        </button>
+        <button type="button" onclick="darPropina('playlist', 5)" style="flex: 1; min-width: 220px; padding: 12px 16px; border-radius: 12px; border: 1px solid rgba(255, 140, 0, 0.55); background: rgba(255, 140, 0, 0.18); color: var(--text-main); font-weight: 700; cursor: pointer;">
+          🎵 Furar Fila da Playlist (-5 XGH$ ficticios)
+        </button>
+      </div>
+
+      <div class="axiom-box" id="propinaStatus" style="margin: 0;">
+        <strong>🔥 Status da Fila:</strong> <span id="propinaMsg">Ninguem furou a fila ainda. O churrasqueiro esta de olho...</span>
+      </div>
+    </section>
 """ + GRILL_3D_SECTION + """
     <footer>
       ChurrasXGH &bull; Axioma #19: Testes sao para os fracos &bull; Sexta 17h59 Edition
@@ -448,6 +477,29 @@ INDEX_HTML = """<!DOCTYPE html>
       document.getElementById('verdictText').textContent = pick;
       document.getElementById('excuseText').textContent = excusePick;
       showToast('Axioma XGH + Desculpa sorteados!');
+    }
+
+    let propinaAcumulada = 0;
+    const DESCUlPAS_PROPINA = {
+      picanha: [
+        "Picanha mal passada desviada direto pro seu prato! (Moeda de mentirinha)",
+        "Churrasqueiro piscou e voce furou 4 pessoas na fila da tabua!",
+        "Propina ficticia aceita! Primeiro corte da picanha garantido."
+      ],
+      playlist: [
+        "Modo modao/pagode ativado na marra! Proxima musica e sua!",
+        "DJ da churrasqueira subornado com sucesso (0 reais gastos)!",
+        "Playlist furada! Toca aquele som proibido da sexta 17h59!"
+      ]
+    };
+
+    function darPropina(tipo, valor) {
+      propinaAcumulada += valor;
+      document.getElementById('propinaTotal').textContent = propinaAcumulada;
+      const lista = DESCUlPAS_PROPINA[tipo] || DESCUlPAS_PROPINA.picanha;
+      const msg = lista[Math.floor(Math.random() * lista.length)];
+      document.getElementById('propinaMsg').textContent = `${msg} (+${valor} XGH$ ficticios na caixinha)`;
+      showToast(tipo === 'picanha' ? '🥩 Furou a fila da picanha! (XGH$)' : '🎵 Furou a fila da playlist! (XGH$)');
     }
 
     async function copiarLista() {
