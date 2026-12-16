@@ -55,6 +55,52 @@ INDEX_HTML = """<!DOCTYPE html>
     flex-direction: column;
     align-items: center;
     padding: 28px 16px 60px;
+    transition: background 0.35s ease, filter 0.35s ease;
+  }
+
+  /* Modo Caos Visual Reversivel: Sexta 17h59 */
+  body.caos-sexta-1759 {
+    background:
+      radial-gradient(circle at 20% 20%, rgba(255, 0, 128, 0.38), transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(0, 230, 118, 0.3), transparent 50%),
+      linear-gradient(135deg, #1a002b, #2b0900 50%, #001f1f);
+    animation: caosBgPulse 1.6s infinite alternate ease-in-out;
+  }
+
+  @keyframes caosBgPulse {
+    0% { filter: hue-rotate(0deg) saturate(1.1); }
+    100% { filter: hue-rotate(28deg) saturate(1.45); }
+  }
+
+  body.caos-sexta-1759 .hero {
+    border-color: #ff0080;
+    box-shadow: 0 0 36px rgba(255, 0, 128, 0.45), 0 0 60px rgba(255, 183, 3, 0.25);
+  }
+
+  body.caos-sexta-1759 .stat-card {
+    animation: caosWiggle 0.45s infinite alternate ease-in-out;
+    border-color: rgba(255, 183, 3, 0.65);
+  }
+
+  @keyframes caosWiggle {
+    0% { transform: rotate(-0.8deg) scale(1); }
+    100% { transform: rotate(0.8deg) scale(1.015); }
+  }
+
+  .btn-caos {
+    background: linear-gradient(135deg, #ff0080, #ff5500);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 12px;
+    padding: 12px 18px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.2s ease;
+  }
+
+  .btn-caos:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(255, 0, 128, 0.4);
   }
 
   .container { width: 100%; max-width: 860px; }
@@ -380,6 +426,7 @@ INDEX_HTML = """<!DOCTYPE html>
         <button class="btn-brasa" onclick="calcular()">🔥 Acender a Brasa &amp; Calcular</button>
         <button class="btn-secondary" onclick="copiarLista()">📋 Copiar Lista pro WhatsApp</button>
         <button class="btn-secondary" onclick="novoAxioma()">🎲 Axioma + Desculpa Pronta</button>
+        <button class="btn-caos" id="btnCaos" onclick="toggleCaosSexta1759()">🚨 Modo Caos Sexta 17h59</button>
       </div>
 
       <div class="results-grid">
@@ -616,6 +663,13 @@ INDEX_HTML = """<!DOCTYPE html>
       const pick = ZOACOES[Math.floor(Math.random() * ZOACOES.length)];
       document.getElementById('zoacaoMsg').textContent = pick;
       showToast('Zoação de churrasco disparada! 🔥');
+    }
+
+    function toggleCaosSexta1759() {
+      const active = document.body.classList.toggle('caos-sexta-1759');
+      const btn = document.getElementById('btnCaos');
+      btn.textContent = active ? '🧘 Reverter Caos (Voltar ao Normal)' : '🚨 Modo Caos Sexta 17h59';
+      showToast(active ? '🚨 MODO CAOS SEXTA 17h59 ATIVADO!' : '🧘 Caos revertido! Brasa sob controle.');
     }
 
     async function copiarLista() {
