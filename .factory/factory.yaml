@@ -136,7 +136,7 @@ exclude_skills:
 - software-engineering-process
 overlay_skills:
 - dir: skills/xgh-chefe-pressa
-  version: 0.2.0
+  version: 0.2.1
   roles:
   - coordinator
 - dir: skills/xgh-dev-raiz
