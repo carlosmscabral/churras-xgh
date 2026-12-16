@@ -29,16 +29,22 @@ fi
 
 gcloud builds submit . "${BUILD_ARGS[@]}"
 
-gcloud run deploy churras-xgh \
-  --project="${PROJECT_ID}" \
-  --region="${REGION}" \
-  --image="${AR_IMAGE}" \
-  --no-invoker-iam-check \
-  --max-instances=1 \
-  --min-instances=0 \
-  --memory=256Mi \
-  --cpu=1 \
+DEPLOY_ARGS=(
+  --project="${PROJECT_ID}"
+  --region="${REGION}"
+  --image="${AR_IMAGE}"
+  --no-invoker-iam-check
+  --max-instances=1
+  --min-instances=0
+  --memory=256Mi
+  --cpu=1
   --quiet
+)
+if [[ -n "${CLOUD_RUN_RUNTIME_SA:-}" ]]; then
+  DEPLOY_ARGS+=(--service-account="${CLOUD_RUN_RUNTIME_SA}")
+fi
+
+gcloud run deploy churras-xgh "${DEPLOY_ARGS[@]}"
 
 URL="$(gcloud run services describe churras-xgh --project="${PROJECT_ID}" --region="${REGION}" --format='value(status.url)')"
 echo "CHURRAS_XGH_PROD_URL=${URL}"
