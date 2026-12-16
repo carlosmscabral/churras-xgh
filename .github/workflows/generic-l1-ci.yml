@@ -1,0 +1,34 @@
+# gcp-fde-managed-workflow: generic/l1-only sha256:c6ec3c3a50a622344a8912dee8357beab63852f3b2fbe67e2c130b8188d9b787
+# Lightweight Level 1 PR workflow (zero cloud WIF or Sandbox variables required).
+# Commands execute via step env variables to prevent GitHub Actions expression injection.
+name: Factory L1 CI (churras-xgh)
+'on':
+  pull_request:
+    types:
+    - opened
+    - synchronize
+    - reopened
+permissions:
+  contents: read
+jobs:
+  l1-ci:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+    - name: Checkout PR head (no persisted git credentials)
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+    - name: Run lint command
+      env:
+        CMD_LINT: ./scripts/xgh-compilou.sh
+      run: bash -euo pipefail -c "$CMD_LINT"
+    - name: Run test command
+      env:
+        CMD_TEST: ./scripts/xgh-compilou.sh
+      run: bash -euo pipefail -c "$CMD_TEST"
+    - name: Run build command
+      env:
+        CMD_BUILD: docker build -t churras-xgh .
+      run: bash -euo pipefail -c "$CMD_BUILD"

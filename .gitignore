@@ -8,3 +8,4 @@ dist/
 # Scion project-local agent runtime metadata
 .scion/agents/
 .scion/harness-configs/
+.scion/managed-skills.json
