@@ -1,19 +1,22 @@
 schema_version: '2'
 slug: churras-xgh
 pack: generic
-pack_version: 0.6.0
-confirmed_by: carlosmscabral
+pack_version: 0.12.0
+confirmed_by: Carlos Cabral
 existing_hub: true
 mode: sandbox-direct
 deploy_target: cloud-run
 diversity_profile: single-family
 autonomy: standard
 git_support_tier: native_github
-mission: Construir o ChurrasXGH, web app simples de churrasco fabricado sob os 22
-  Axiomas do Extreme Go Horse com deploy direto em Cloud Run descartavel.
+mission: 'Construir o ChurrasXGH, o app mais zoeiro de churrasco da historia: satira
+  leve entre amigos ficticios com placar de caloteiros, zoacao de churrasco, caixinha
+  de propina ficticia (sem dinheiro real) e caos Extreme Go Horse, publicado em Cloud
+  Run descartavel.'
 non_goals:
-- Zero integracao real com pagamentos ou dados pessoais (PII)
-- Zero modificacao de recursos ou servicos da fabrica irma de ADK
+- Zero integracao real com pagamentos, dinheiro real ou dados pessoais (PII)
+- Zero assedio real ou ataque a pessoas reais (toda zoacao e satira ficticia de churrasco)
+- Zero modificacao de recursos ou servicos da fabrica irma jogo-de-navinha-2-0 (navinha-*)
 - 'Zero testes unitarios burocraticos ou code review formal (Axioma #19)'
 roster:
   preset: lean
@@ -21,6 +24,7 @@ roster:
   - coordinator
   - developer
   - generic-deployer
+  - kaizen-analyst
   disabled_roles:
   - role: code-reviewer
     reason: 'XGH Axioma #19: sem revisao formal, compilou subiu na main.'
@@ -35,8 +39,6 @@ roster:
     reason: 'XGH Axioma #1: pensou, nao e XGH.'
   - role: investigator
     reason: 'XGH Axioma #4: erro so existe quando alguem nota em producao.'
-  - role: kaizen-analyst
-    reason: Fabrica descartavel sem ciclo Kaizen agendado para economizar cota.
   - role: qa-tester
     reason: Producao sexta 17h59 e o unico ambiente de QA.
   - role: researcher
@@ -54,13 +56,19 @@ limits:
   default_max_turns: 12
   default_max_model_calls: 20
   auto_suspend_idle: true
+  token_budgets:
+    project_daily_tokens: 25000000
+    project_monthly_tokens: 300000000
+    action: pause_new
+    unmeasured_harness_policy: allow
 git_flow:
   base_branch: main
   branch_pattern: xgh/<issue>-<slug>
   commit_convention: xgh-compilou-subiu
-  ci_platform: none
+  ci_platform: github-actions
   pr_template: null
-  workflows: []
+  workflows:
+  - .github/workflows/generic-verdict-gate.yml
   has_codeowners: false
 commands:
   build: docker build -t churras-xgh .
@@ -74,52 +82,83 @@ heavy_test_binaries: []
 ai_files_detected: []
 acknowledged_workspace_hazards: []
 absorbed_conventions:
-- Chefe (sw-coordinator) usa tier large (gemini-4-neon-medium, thinking_level 10)
-  e cobra os devs no cron de 2 min encerrando em 1 turno quando ocioso.
+- Chefe (sw-coordinator) usa tier large (thinking_level 10) e despacha devs sob demanda
+  via chat ou CLI.
+- Watcher automatico de issues fica desligado porque jogo-de-navinha-2-0 ocupa o slot
+  unico do Hub.
 - "Horda de devs (sw-developer, ate 5 em paralelo) e sw-generic-deployer usam tier\
-  \ small (gemini-4-hydrogen-low, thinking_level 0 \u2014 Axioma #1)."
-- Devs discutem entre si via scion message (teto de 2 mensagens por dev para evitar
-  loop infinito de tokens).
+  \ small (thinking_level 0 \u2014 Axioma #1)."
+- 'Caos teatral entre devs via scion message: podem recusar trabalho com desculpas
+  esfarrapadas e passar a tarefa para outro dev (max 1 recusa/repasse e max 3 mensagens
+  entre pares por execucao).'
+- sw-kaizen-analyst roda no ciclo diario efemero (00:00 BRT, custo ocioso zero) com
+  tier large (thinking_level 50).
 - Deployer publica exclusivamente no servico Cloud Run descartavel churras-xgh em
-  us-central1 (--max-instances=1 --memory=256Mi --cpu=1 --allow-unauthenticated).
+  us-central1 (--max-instances=1 --min-instances=0 --memory=256Mi --cpu=1 --no-invoker-iam-check).
 knowledge_sources:
 - README.md
 invariants:
 - Nunca vazar segredos, tokens ou credenciais no codigo, commits ou Dockerfile.
-- Nunca modificar servicos Cloud Run ou recursos GCP fora do servico descartavel churras-xgh.
-- 'Axioma #5 (Compilou? Commitou!): scripts/xgh-compilou.sh deve sair 0 antes de subir
-  para main.'
-- Devs podem discutir entre si via scion message, com teto estrito de 2 mensagens
-  por dev para evitar loop de tokens.
+- Nunca modificar servicos Cloud Run ou recursos GCP fora do servico descartavel churras-xgh
+  (nao tocar em navinha-* ou jogo-de-navinha-2-0).
+- 'Axioma #5 (Compilou? Commitou!): ./scripts/xgh-compilou.sh deve sair 0 antes de
+  subir para main.'
+- 'Trava anti-loop do caos XGH: no maximo 3 mensagens scion message entre pares por
+  execucao e no maximo 1 recusa ou repasse de tarefa antes de entregar.'
 not_verifiable_in_sandbox:
 - qualidade-de-codigo-academica
 - satisfacao-do-cliente-sexta-18h
 wave_0: []
-waves: []
+waves:
+- id: W1-01
+  title: Placar de caloteiros e caixinha de propina ficticia do churrasqueiro
+  size: small
+  owner_role: developer
+  status: pending
+  acceptance_criteria:
+  - Adicionar ranking de caloteiros ficticios e zoacao leve de churrasco na pagina
+    inicial
+  - Adicionar botao de propina ficticia (moeda de mentirinha, sem dinheiro real) para
+    furar fila da picanha ou da playlist
+  - ./scripts/xgh-compilou.sh sai com codigo 0
+- id: W1-02
+  title: Botao de axioma XGH aleatorio e modo caos visual sexta 17h59
+  size: small
+  owner_role: developer
+  status: pending
+  acceptance_criteria:
+  - Exibir axioma XGH aleatorio e desculpa pronta de churrasco a cada clique ou calculo
+  - Incluir botao de modo caos visual reversivel na UI mantendo /healthz e /api/calcular
+    funcionando
+  - ./scripts/xgh-compilou.sh sai com codigo 0
 exclude_skills:
 - code-review
 - software-engineering-process
 overlay_skills:
 - dir: skills/xgh-chefe-pressa
-  version: 0.1.0
+  version: 0.2.0
+  roles:
+  - coordinator
 - dir: skills/xgh-dev-raiz
-  version: 0.1.0
+  version: 0.2.0
+  roles:
+  - developer
+  - generic-deployer
 - dir: skills/churras-xgh-repo-conventions
-  version: 1.0.5820
+  version: 1.0.6108
 kaizen:
-  enabled: false
+  enabled: true
   schedule_cron: 0 0 * * *
   time_zone: America/Sao_Paulo
   coordinator_agent: sw-coordinator
-  enable_gcp_obs: false
 intake:
-  enabled: true
+  enabled: false
   provider: github
   max_concurrent_issues: 3
   scope_label: ''
   release_label: factory:ready
   hold_label: factory:hold
-  cadence_cron: '*/2 * * * *'
+  cadence_cron: '*/5 * * * *'
   time_zone: America/Sao_Paulo
   paused: false
 harnesses:
@@ -130,8 +169,8 @@ harnesses:
 model_routing:
   default:
     harness: antigravity-vertex
-    model: extra-large
-    thinking_level: 100
+    model: small
+    thinking_level: 0
   doc-writer:
     harness: antigravity-vertex
     model: medium
@@ -148,6 +187,10 @@ model_routing:
     harness: antigravity-vertex
     model: small
     thinking_level: 0
+  kaizen-analyst:
+    harness: antigravity-vertex
+    model: large
+    thinking_level: 50
 toolchain:
   dockerfile: null
   tester_dockerfile: null

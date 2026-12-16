@@ -18,8 +18,10 @@ description: Repository commands, Git Flow rules, and absorbed conventions for c
 - Commit convention: `xgh-compilou-subiu`
 - CI platform: `none` (PR template: `none`)
 - Pre-existing AI coding files preserved in place: `none`
-- Chefe (sw-coordinator) usa tier large (gemini-4-neon-medium, thinking_level 10) e cobra os devs no cron de 2 min encerrando em 1 turno quando ocioso.
-- Horda de devs (sw-developer, ate 5 em paralelo) e sw-generic-deployer usam tier small (gemini-4-hydrogen-low, thinking_level 0 — Axioma #1).
-- Devs discutem entre si via scion message (teto de 2 mensagens por dev para evitar loop infinito de tokens).
-- Deployer publica exclusivamente no servico Cloud Run descartavel churras-xgh em us-central1 (--max-instances=1 --memory=256Mi --cpu=1 --allow-unauthenticated).
+- Chefe (sw-coordinator) usa tier large (thinking_level 10) e despacha devs sob demanda via chat ou CLI.
+- Watcher automatico de issues fica desligado porque jogo-de-navinha-2-0 ocupa o slot unico do Hub.
+- Horda de devs (sw-developer, ate 5 em paralelo) e sw-generic-deployer usam tier small (thinking_level 0 — Axioma #1).
+- Caos teatral entre devs via scion message: podem recusar trabalho com desculpas esfarrapadas e passar a tarefa para outro dev (max 1 recusa/repasse e max 3 mensagens entre pares por execucao).
+- sw-kaizen-analyst roda no ciclo diario efemero (00:00 BRT, custo ocioso zero) com tier large (thinking_level 50).
+- Deployer publica exclusivamente no servico Cloud Run descartavel churras-xgh em us-central1 (--max-instances=1 --min-instances=0 --memory=256Mi --cpu=1 --no-invoker-iam-check).
 - source: https://github.com/scion-frontiers/agent-team
