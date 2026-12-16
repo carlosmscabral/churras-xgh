@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from fastapi.responses import HTMLResponse, Response
 
 from app.calculator import calculate_churrasco
+from app.carvao import CARVAO_HTML
 from app.favicon import FAVICON_ICO, FAVICON_SVG
 from app.ui import INDEX_HTML
 
@@ -20,6 +21,13 @@ app = FastAPI(
 def index() -> str:
     """Serves the single-page ChurrasXGH web interface."""
     return INDEX_HTML
+
+
+@app.get("/carvao", response_class=HTMLResponse)
+@app.get("/carvao.html", response_class=HTMLResponse)
+def carvao() -> str:
+    """Serves the dedicated ChurrasXGH charcoal & ember page."""
+    return CARVAO_HTML
 
 
 @app.get("/favicon.svg")

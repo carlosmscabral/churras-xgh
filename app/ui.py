@@ -384,6 +384,11 @@ INDEX_HTML = """<!DOCTYPE html>
         Chega de app de padaria! Calculadora de churrasco raiz forjada nos
         <strong>22 Axiomas do Extreme Go Horse</strong>. Compilou? Acendeu a brasa!
       </p>
+      <div style="margin-top: 14px;">
+        <a href="/carvao" style="display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:12px;background:rgba(255,85,0,0.16);border:1px solid rgba(255,140,0,0.45);color:#ffb703;text-decoration:none;font-weight:700;font-size:0.9rem;">
+          🪨 Central do Carvão &amp; Ponto da Brasa →
+        </a>
+      </div>
     </header>
 
     <section class="panel">
