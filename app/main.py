@@ -5,6 +5,7 @@ import os
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse, Response
 
+from app.ana_maria import ANA_MARIA_HTML
 from app.calculator import calculate_churrasco
 from app.carvao import CARVAO_HTML
 from app.favicon import FAVICON_ICO, FAVICON_SVG
@@ -28,6 +29,13 @@ def index() -> str:
 def carvao() -> str:
     """Serves the dedicated ChurrasXGH charcoal & ember page."""
     return CARVAO_HTML
+
+
+@app.get("/ana-maria", response_class=HTMLResponse)
+@app.get("/ana-maria.html", response_class=HTMLResponse)
+def ana_maria() -> str:
+    """Serves the Ana Maria 'ready under the counter' live BBQ trick page."""
+    return ANA_MARIA_HTML
 
 
 @app.get("/favicon.svg")
